@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1e63d6">
+<meta name="application-name" content="English Quest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English Quest">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <title>English Quest – Unit 1: Hobbies</title>
 <style>
 :root{--blue:#1e63d6;--blue2:#174fb0;--yel:#fbbf24;--org:#f97316;--cream:#fdf6e3;--paper:#fffaf0;--ink:#1f2a44;--mut:#6b7280;--line:#e8dcbc;--ok:#16a34a;--bad:#dc2626;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
@@ -56,7 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .poi.npc.found{border-color:#16a34a}.poi.npc.found i{background:#16a34a}
 .poi.npc.ask i{animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.18)}}
-/* ---------- Cú Owlie ---------- */
+/* ---------- Sư tử Leo (linh vật) ---------- */
 #owl{position:fixed;left:14px;bottom:14px;z-index:9;width:min(480px,calc(100vw - 28px));display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:3px solid var(--blue);border-radius:22px;padding:12px 14px 12px 10px;box-shadow:0 5px 0 rgba(30,99,214,.35),0 12px 30px rgba(0,0,0,.25);animation:rin .3s ease}
 @keyframes rin{from{transform:translateY(20px);opacity:0}}
 .ow-av{width:78px;height:86px;flex:none}
@@ -266,6 +275,20 @@ body.panel-open #toasts{top:auto;bottom:16px}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--yel);border:3px solid #fff}
 body.touch #joy{display:block}
 body.panel-open #joy,body.panel-open #prompt{display:none!important}
+/* ---------- Cài đặt ứng dụng (PWA) ---------- */
+.tb.inst{background:var(--yel);color:#3b2a00;box-shadow:0 2px 0 #c2860a}
+.inst-row{margin-top:10px}
+#installBtn{flex:1;gap:8px}
+#installBtn .ic{width:20px;height:20px}
+#pwaGuide{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:rgba(15,30,60,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#pwaGuide .pg-card{width:min(440px,100%);max-height:100%;overflow-y:auto;padding:18px 18px 16px 58px;animation:min .25s ease;user-select:text;-webkit-user-select:text}
+.pg-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.pg-head .ow-av{width:58px;height:64px}.pg-head b{font-size:19px;font-weight:900;color:var(--blue2)}
+.pg-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.pg-steps li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 11px;font-size:14.5px;line-height:1.4}
+.pg-steps li>i{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;flex:none}
+.pg-steps li .ic{width:22px;height:22px;color:var(--blue);margin-left:auto}
+.pg-note{margin:10px 0 0;font-size:13px;color:var(--mut);line-height:1.45}
+.pg-warn{margin:10px 0 0;font-size:13.5px;line-height:1.45;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:8px 10px}
 /* ---------- Màn hình hẹp ---------- */
 @media (max-width:899px){
  #top{height:auto;min-height:58px;flex-wrap:wrap;gap:6px;padding:calc(var(--sat) + 6px) 8px 6px}
@@ -306,14 +329,15 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
   <button class="tb" id="tNote" title="Sổ tay: từ vựng, ngữ pháp, cần ôn"><span data-ic="book"></span><span class="lbl">Sổ tay</span></button>
   <button class="tb" id="tBadge" title="Huy hiệu"><span data-ic="medal"></span><span class="lbl">Huy hiệu</span></button>
   <button class="tb" id="tRank" title="Bảng xếp hạng"><span data-ic="trophy"></span><span class="lbl">Xếp hạng</span></button>
+  <button class="tb inst hidden" id="tInstall" title="Cài đặt ứng dụng English Quest"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Cài đặt</span></button>
   <button class="tb" id="tHelp" title="Hướng dẫn"><span data-ic="help"></span><span class="lbl">Hướng dẫn</span></button>
   <button class="tb" id="tSound" title="Âm thanh"></button>
   <button class="tb" id="tHome" title="Đổi hồ sơ / màn hình chính"><span data-ic="user"></span></button>
  </div>
 </header>
 
-<div id="owl" class="hidden"><div class="ow-av" id="owlAv"></div><div class="ow-main"><b>Cú Owlie</b><p id="owlText"></p><div class="ow-btns" id="owlBtns"></div></div><button class="ow-x" id="owlMin" title="Thu nhỏ">–</button></div>
-<button id="owlMini" class="hidden" title="Hỏi Cú Owlie"></button>
+<div id="owl" class="hidden"><div class="ow-av" id="owlAv"></div><div class="ow-main"><b>Sư tử Leo</b><p id="owlText"></p><div class="ow-btns" id="owlBtns"></div></div><button class="ow-x" id="owlMin" title="Thu nhỏ">–</button></div>
+<button id="owlMini" class="hidden" title="Hỏi Sư tử Leo"></button>
 <button id="prompt" class="hidden"><span id="pIcon"></span><span><span id="pText">Vào trạm</span><small id="pSub"></small></span></button>
 <canvas id="mini" class="hidden" width="320" height="320" title="Bản đồ kho báu"></canvas>
 <div id="keyhint" class="hidden"><b>WASD</b>/mũi tên hoặc <b>bấm chuột xuống đất</b> để đi · <b>E</b>: vào trạm / hỏi chuyện · <b>Esc</b>: đóng · Kéo chuột: xoay · Lăn chuột: phóng to</div>
@@ -328,10 +352,11 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
 <div id="start">
  <div class="st-card paper">
   <div class="st-top"><div class="ow-av" id="stAv"></div><div><h1 class="logo-big">ENGLISH QUEST<small>Unit 1: Hobbies · Tiếng Anh 7 Global Success</small></h1></div></div>
-  <p style="margin:10px 0 0;font-size:14.5px;line-height:1.5">Khám phá <b>Đảo Sở Thích</b> cùng cú <b>Owlie</b>: 9 trạm thử thách giúp em nắm chắc <b>Lesson 1 – Getting Started</b> và <b>Review 1 – Lesson 2: Skills</b>.</p>
+  <p style="margin:10px 0 0;font-size:14.5px;line-height:1.5">Khám phá <b>Đảo Sở Thích</b> cùng sư tử <b>Leo</b>: 9 trạm thử thách giúp em nắm chắc <b>Lesson 1 – Getting Started</b> và <b>Review 1 – Lesson 2: Skills</b>.</p>
   <div class="loop4"><div><b style="background:#1e63d6">1. NGHE</b>Nghe từ, hội thoại, đoạn văn</div><div><b style="background:#16a34a">2. HIỂU</b>Hình ảnh, nghĩa, ngữ cảnh</div><div><b style="background:#f97316">3. CHƠI</b>9 trạm thử thách</div><div><b style="background:#a855f7">4. NHỚ</b>Ôn lại & đánh bại Boss</div></div>
   <div id="profBox"></div>
   <div class="row" style="margin-top:14px"><button id="startBtn" class="btn yel big" style="flex:1" disabled>Đang dựng hòn đảo…</button></div>
+  <div class="row inst-row hidden" id="installRow"><button id="installBtn" class="btn pri big"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Cài đặt ứng dụng</button></div>
   <div class="row" style="margin-top:10px;justify-content:space-between"><span style="font-size:12px;color:var(--mut)">Không đăng nhập · Không quảng cáo · Dữ liệu chỉ lưu trên máy này</span><button class="btn sm" id="teachBtn"><span data-ic="lock"></span>Trang giáo viên</button></div>
  </div>
 </div>
@@ -339,6 +364,59 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
 <script>
 window.__booted=false;
 setTimeout(function(){if(!window.__booted){var f=document.getElementById('fatal');f.style.display='grid';f.innerHTML='<div><b style="font-size:18px">Chưa tải được thư viện 3D – kiểm tra Internet</b><br><br>Game cần mạng ở lần mở đầu tiên để tải Three.js. Hãy kiểm tra kết nối rồi tải lại trang.</div>';}},12000);
+</script>
+<div id="pwaGuide" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pgTitle"><div class="pg-card paper"><div class="pg-head"><div class="ow-av" id="pgAv"></div><b id="pgTitle">Cài đặt English Quest</b></div><div id="pgBody"></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn pri" id="pgClose">Đã hiểu</button></div></div></div>
+<script>
+/* =================================================================
+   CÀI ĐẶT ỨNG DỤNG (PWA): Android dùng beforeinstallprompt, iPhone/iPad hiện hướng dẫn
+   ================================================================= */
+(function(){
+ var deferred=null,fallback=false,KEY='eq-pwa-installed';
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var isAndroid=/Android/i.test(ua);
+ var inApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|Messenger/i.test(ua);
+ var iosSafari=isIOS&&!inApp&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|YaBrowser/.test(ua);
+ function $(id){return document.getElementById(id);}
+ function standalone(){try{if(navigator.standalone===true)return true;return ['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches;});}catch(e){return false;}}
+ function flag(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+ function setFlag(v){try{v?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY);}catch(e){}}
+ function canShow(){if(standalone())return false;if(deferred)return true;if(isIOS)return true;return isAndroid&&fallback&&!flag();}
+ function update(){var show=canShow();['tInstall','installRow'].forEach(function(id){var el=$(id);if(el)el.classList.toggle('hidden',!show);});}
+ var SHARE='<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+ var PLUS='<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+ var MENU='<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>';
+ var OK='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ function steps(a){return '<ol class="pg-steps">'+a.map(function(x,i){return '<li><i>'+(i+1)+'</i><span>'+x[0]+'</span>'+(x[1]||'')+'</li>';}).join('')+'</ol>';}
+ function guide(kind){var h='';
+  if(kind==='done'){h='<p style="margin:6px 0 0;font-size:15px;line-height:1.5">Tuyệt vời! <b>English Quest</b> đã được cài đặt. Từ nay em có thể mở trò chơi ngay từ biểu tượng <b>sư tử Leo</b> trên màn hình chính của điện thoại.</p>';}
+  else if(isIOS){
+   h='<p style="margin:6px 0 0;font-size:14.5px;line-height:1.5">Trên iPhone/iPad, em thêm <b>English Quest</b> vào màn hình chính như sau:</p>'
+    +(iosSafari?'':'<p class="pg-warn">Hãy mở trang này bằng <b>Safari</b> trước (sao chép đường link rồi dán vào Safari), sau đó làm theo các bước dưới đây.</p>')
+    +steps([['Nhấn nút <b>Share</b> (Chia sẻ) trên Safari.',SHARE],['Chọn <b>Add to Home Screen</b> (Thêm vào màn hình chính).',PLUS],['Nhấn <b>Add</b> (Thêm).',OK]])
+    +'<p class="pg-note">Nút Chia sẻ thường nằm ở thanh dưới cùng (iPhone) hoặc góc trên bên phải (iPad). Trên iOS mới, nếu không thấy, hãy nhấn nút <b>•••</b> rồi chọn <b>Share</b>. Nếu không thấy mục “Add to Home Screen”, kéo danh sách xuống dưới. Sau khi thêm, mở <b>English Quest</b> từ biểu tượng sư tử trên màn hình chính.</p>';}
+  else{
+   h=(inApp?'<p class="pg-warn">Em đang mở trong ứng dụng khác (Zalo, Facebook…). Hãy nhấn menu và chọn <b>Mở bằng trình duyệt</b> (Chrome) trước.</p>':'')
+    +steps([['Nhấn nút menu <b>⋮</b> ở góc trên bên phải trình duyệt.',MENU],['Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.',PLUS],['Nhấn <b>Cài đặt</b> (Install).',OK]]);}
+  $('pgBody').innerHTML=h;$('pgTitle').textContent=kind==='done'?'Đã cài đặt xong!':'Cài đặt English Quest';
+  var av=$('pgAv');if(av&&!av.innerHTML&&$('stAv'))av.innerHTML=$('stAv').innerHTML.replace(/lion-stAv-/g,'lion-pgAv-');
+  $('pwaGuide').classList.remove('hidden');}
+ function install(){
+  if(deferred){var d=deferred;deferred=null;d.prompt();(d.userChoice||Promise.resolve({})).then(function(c){if(c&&c.outcome==='accepted'){setFlag(true);}update();}).catch(update);update();return;}
+  guide('steps');}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;setFlag(false);update();});
+ window.addEventListener('appinstalled',function(){deferred=null;setFlag(true);update();guide('done');});
+ document.addEventListener('DOMContentLoaded',function(){
+  $('installBtn').onclick=install;$('tInstall').onclick=install;
+  $('pgClose').onclick=function(){$('pwaGuide').classList.add('hidden');};
+  $('pwaGuide').addEventListener('click',function(e){if(e.target.id==='pwaGuide')$('pwaGuide').classList.add('hidden');});
+  update();});
+ try{matchMedia('(display-mode: standalone)').addEventListener('change',update);}catch(e){}
+ // Trình duyệt Android không gửi beforeinstallprompt (Firefox, Cốc Cốc…): vẫn hiện nút kèm hướng dẫn thủ công
+ setTimeout(function(){fallback=true;
+  if(isAndroid&&!deferred&&navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length)setFlag(true);update();}).catch(update);}else update();},3500);
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(e){console.warn('SW:',e);});});}
+})();
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -394,15 +472,30 @@ const ICONS={
 const I=(n,st='')=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${st?`style="${st}"`:''}>${ICONS[n]||''}</svg>`;
 function fillIcons(root=document){root.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=I(e.dataset.ic);e.removeAttribute('data-ic');});}
 fillIcons();
-const OWL_SVG=`<svg viewBox="0 0 100 110" width="100%" height="100%"><ellipse cx="50" cy="104" rx="26" ry="4" fill="#000" opacity=".12"/>
-<path d="M22 30 28 8 40 22M78 30 72 8 60 22" fill="#8b5a2b"/><ellipse cx="50" cy="62" rx="34" ry="40" fill="#a0693a"/><ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d9b1"/>
-<path d="M36 64q6 4 0 8M50 66q6 4 0 8M64 64q6 4 0 8M42 80q6 4 0 8M58 80q6 4 0 8" stroke="#c99a68" stroke-width="2" fill="none"/>
-<path d="M16 58q-6 18 8 34l6-30zM84 58q6 18-8 34l-6-30z" fill="#7a4a22"/>
-<circle cx="36" cy="40" r="15" fill="#fff"/><circle cx="64" cy="40" r="15" fill="#fff"/><circle cx="38" cy="41" r="7" fill="#1f2a44"/><circle cx="62" cy="41" r="7" fill="#1f2a44"/><circle cx="40" cy="38" r="2.4" fill="#fff"/><circle cx="64" cy="38" r="2.4" fill="#fff"/>
-<circle cx="36" cy="40" r="16" fill="none" stroke="#1e63d6" stroke-width="3.5"/><circle cx="64" cy="40" r="16" fill="none" stroke="#1e63d6" stroke-width="3.5"/><path d="M52 40h-4" stroke="#1e63d6" stroke-width="3.5"/>
-<path d="M45 52l5 8 5-8z" fill="#f97316"/><circle cx="78" cy="84" r="10" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/><path d="M78 77v14M71 84h14" stroke="#b45309" stroke-width="1.5"/><path d="M78 78l2.5 6-2.5 6-2.5-6z" fill="#dc2626"/>
-<path d="M38 100l-4 6M44 100v6M56 100v6M62 100l4 6" stroke="#f97316" stroke-width="3" stroke-linecap="round"/></svg>`;
-for(const id of ['owlAv','stAv','owlMini'])$('#'+id).innerHTML=OWL_SVG;
+const LION_SVG=p=>{let mane='';for(let k=0;k<14;k++){const a=k/14*Math.PI*2;mane+=`<circle cx="${(50+Math.cos(a)*25).toFixed(1)}" cy="${(44+Math.sin(a)*23).toFixed(1)}" r="11.5" fill="url(#${p}m)"/>`;}
+return `<svg viewBox="0 0 100 110" width="100%" height="100%" role="img" aria-label="Sư tử Leo"><defs>
+<radialGradient id="${p}m" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffc061"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
+<radialGradient id="${p}f" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff5cc"/><stop offset=".45" stop-color="#ffd166"/><stop offset="1" stop-color="#eb9a12"/></radialGradient>
+<radialGradient id="${p}w" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe5ee"/></radialGradient>
+<radialGradient id="${p}e" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5a6c9c"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+<radialGradient id="${p}n" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b45a32"/><stop offset="1" stop-color="#5b2412"/></radialGradient></defs>
+<ellipse cx="50" cy="105" rx="28" ry="4.5" fill="#000" opacity=".14"/>
+<path d="M68 94q20 1 17-17" stroke="#eb9a12" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="85" cy="75" r="6.5" fill="url(#${p}m)"/>
+<ellipse cx="50" cy="88" rx="22" ry="15.5" fill="url(#${p}f)"/><ellipse cx="50" cy="92" rx="12.5" ry="10" fill="#fff3d1" opacity=".9"/>
+<ellipse cx="38" cy="101" rx="8.5" ry="5.5" fill="url(#${p}f)"/><ellipse cx="62" cy="101" rx="8.5" ry="5.5" fill="url(#${p}f)"/>
+<path d="M35.5 99.5v3M40.5 99.5v3M59.5 99.5v3M64.5 99.5v3" stroke="#c77a0c" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="50" cy="44" r="27" fill="url(#${p}m)"/>${mane}
+<circle cx="32" cy="28" r="7.5" fill="url(#${p}f)"/><circle cx="68" cy="28" r="7.5" fill="url(#${p}f)"/><circle cx="32.5" cy="28.5" r="4" fill="#f9a8b8"/><circle cx="67.5" cy="28.5" r="4" fill="#f9a8b8"/>
+<ellipse cx="50" cy="47" rx="21.5" ry="20" fill="url(#${p}f)"/>
+<path d="M35 33.5q4.5-3 9 0M56 33.5q4.5-3 9 0" stroke="#b45309" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="41" cy="43" r="7.6" fill="url(#${p}w)"/><circle cx="59" cy="43" r="7.6" fill="url(#${p}w)"/><circle cx="41.8" cy="44" r="5.2" fill="url(#${p}e)"/><circle cx="58.2" cy="44" r="5.2" fill="url(#${p}e)"/>
+<circle cx="43.8" cy="41.6" r="2.1" fill="#fff"/><circle cx="60.2" cy="41.6" r="2.1" fill="#fff"/><circle cx="40" cy="46.4" r="1" fill="#fff"/><circle cx="56.4" cy="46.4" r="1" fill="#fff"/>
+<ellipse cx="32" cy="53" rx="4.6" ry="3" fill="#fb7185" opacity=".5"/><ellipse cx="68" cy="53" rx="4.6" ry="3" fill="#fb7185" opacity=".5"/>
+<ellipse cx="45" cy="56" rx="6.6" ry="5.3" fill="#fff6dc"/><ellipse cx="55" cy="56" rx="6.6" ry="5.3" fill="#fff6dc"/>
+<circle cx="42" cy="56" r=".8" fill="#c2410c"/><circle cx="44.5" cy="58" r=".8" fill="#c2410c"/><circle cx="58" cy="56" r=".8" fill="#c2410c"/><circle cx="55.5" cy="58" r=".8" fill="#c2410c"/>
+<path d="M45 50.2h10q1.6 0 .6 1.5l-3.9 4.4q-1.7 1.7-3.4 0l-3.9-4.4q-1-1.5.6-1.5z" fill="url(#${p}n)"/><ellipse cx="48.2" cy="51.6" rx="1.8" ry=".9" fill="#fff" opacity=".7"/>
+<path d="M50 56.6v2.2M45.4 59q4.6 3.8 9.2 0" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M48 60.6q2 2.8 4 0z" fill="#f472b6"/></svg>`;};
+for(const id of ['owlAv','stAv','owlMini','pgAv'])$('#'+id).innerHTML=LION_SVG('lion-'+id+'-');
 $('#logoS').innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#1e63d6" stroke-width="2"/><path d="M12 5l2.2 7L12 19l-2.2-7z" fill="#dc2626"/><circle cx="12" cy="12" r="1.6" fill="#1e63d6"/></svg>';
 
 /* =================================================================
@@ -947,7 +1040,7 @@ const boss={};
 {const g=new THREE.Group();place(g,0,50.5,[0,60]);for(const sx of [-1,1]){const p=mesh(CYL(0.25,0.3,4.6,6),M('#8b5a2b'));p.position.set(sx*3.2,2.3,0);g.add(p);}const sg=sign(['HOBBY ISLAND','ĐẢO SỞ THÍCH'],7,1.9,{bg:'#1e63d6'});sg.position.y=4.4;g.add(sg);addCircle(-3.2,50.5,0.4);addCircle(3.2,50.5,0.4);
  for(const sx of [-1,1]){const fl=mesh(CYL(1.2,1.4,0.6,10),M('#d6d0c4'));fl.position.set(sx*5.5,0.3,47.5);scene.add(fl);const fb=mesh(new THREE.IcosahedronGeometry(1,1),M('#f472b6'));fb.position.set(sx*5.5,0.9,47.5);fb.scale.y=0.5;scene.add(fb);addCircle(sx*5.5,47.5,1.3);}}
 /* =================================================================
-   NHÂN VẬT: HỌC SINH, CÚ OWLIE, CÁC BẠN NPC
+   NHÂN VẬT: HỌC SINH, SƯ TỬ LEO, CÁC BẠN NPC
    ================================================================= */
 function makeChibi({shirt='#22c55e',pants='#1e3a8a',skin='#f2c9a0',hair='#2b1d14',pack=null,hat=null,s=1}){
  const g=new THREE.Group();const S2=new THREE.Group();S2.scale.setScalar(s);g.add(S2);const legs=[],arms=[];const shirtM=M(shirt,{unique:true});
@@ -965,14 +1058,27 @@ function animChibi(c,speed,dt){c.phase+=dt*speed*2.2;const a=Math.sin(c.phase)*0
 const SHIRTS=['#1e63d6','#f97316','#16a34a','#db2777'];
 const player=makeChibi({shirt:SHIRTS[0],pants:'#1e3a8a',pack:'#fbbf24',hair:'#3b2416',hat:'#d6a85c'});
 player.g.position.set(SPAWN.x,H(SPAWN.x,SPAWN.z),SPAWN.z);let pFacing=Math.PI;player.g.rotation.y=pFacing;
-// Cú Owlie bay theo người chơi
-const owl={g:new THREE.Group()};
-{const g=owl.g,br=M('#a0693a'),bl=M('#f3d9b1');const b=mesh(SPH(0.55,10,8),br);b.scale.set(1,1.15,0.95);g.add(b);const be=mesh(SPH(0.4,8,6),bl);be.position.set(0,-0.08,0.28);be.scale.set(1,1.1,0.6);g.add(be);
- for(const sx of [-1,1]){const ew=mesh(SPH(0.2,8,6),M('#ffffff'));ew.position.set(sx*0.22,0.28,0.42);g.add(ew);const pu=mesh(SPH(0.1,6,5),M('#1f2a44'));pu.position.set(sx*0.22,0.28,0.6);g.add(pu);
-  const gl=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.035,6,16),M('#1e63d6'));gl.position.set(sx*0.22,0.28,0.55);g.add(gl);const tf=mesh(new THREE.ConeGeometry(0.12,0.35,4),M('#7a4a22'));tf.position.set(sx*0.32,0.68,0);tf.rotation.z=-sx*0.3;g.add(tf);
-  const w=new THREE.Group();w.position.set(sx*0.5,0.05,0);const wm=mesh(BOX(0.12,0.75,0.5),M('#7a4a22'));wm.position.set(sx*0.12,-0.25,0);w.add(wm);g.add(w);owl['w'+sx]=w;}
- const bk=mesh(new THREE.ConeGeometry(0.08,0.2,4),M('#f97316'));bk.position.set(0,0.12,0.6);bk.rotation.x=Math.PI/2;g.add(bk);
- g.traverse(o=>{if(o.isMesh)o.castShadow=true;});g.position.set(SPAWN.x+1.5,H(SPAWN.x,SPAWN.z)+2.4,SPAWN.z+1);scene.add(g);}
+// Sư tử Leo đi theo người chơi
+const owl={g:new THREE.Group(),legs:[],ph:0};
+{const g=owl.g,sm={flatShading:false,roughness:0.55},fur=M('#fbbf24',sm),furL=M('#fde68a',sm),mn=M('#f97316',sm),mn2=M('#ea580c',sm),cream=M('#fff4d6',sm),pink=M('#f9a8b8',sm);
+ const L=new THREE.Group();L.scale.setScalar(0.8);g.add(L);
+ const bd=mesh(SPH(0.42,18,14),fur);bd.scale.set(0.9,0.8,1.25);bd.position.set(0,0.6,-0.12);L.add(bd);
+ const bl=mesh(SPH(0.3,14,10),furL);bl.scale.set(0.85,0.7,1.05);bl.position.set(0,0.5,0.02);L.add(bl);
+ for(const [x,z] of [[-0.2,0.18],[0.2,0.18],[-0.2,-0.4],[0.2,-0.4]]){const lg=new THREE.Group();lg.position.set(x,0.4,z);const lm=mesh(CYL(0.1,0.11,0.36,10),fur);lm.position.y=-0.18;lg.add(lm);const pw=mesh(SPH(0.13,12,8),furL);pw.scale.set(1,0.6,1.2);pw.position.set(0,-0.36,0.03);lg.add(pw);L.add(lg);owl.legs.push(lg);}
+ const t=new THREE.Group();t.position.set(0,0.68,-0.6);const tr=mesh(CYL(0.04,0.05,0.5,8),fur);tr.position.set(0,0.2,-0.12);tr.rotation.x=-0.6;t.add(tr);const tt=mesh(SPH(0.11,12,8),mn);tt.position.set(0,0.42,-0.27);t.add(tt);L.add(t);owl.tail=t;
+ const h=new THREE.Group();h.position.set(0,1.14,0.3);L.add(h);owl.head=h;
+ const mb=mesh(SPH(0.5,18,14),mn2);mb.scale.set(1,1,0.55);mb.position.z=-0.12;h.add(mb);
+ for(let k=0;k<14;k++){const a=k/14*Math.PI*2;const pf=mesh(SPH(0.17,12,10),k%2?mn:mn2);pf.position.set(Math.cos(a)*0.47,Math.sin(a)*0.45,-0.04);h.add(pf);}
+ const hd=mesh(SPH(0.4,22,16),fur);hd.scale.set(1,0.95,0.9);h.add(hd);
+ const eyeW=M('#ffffff',{flatShading:false,roughness:0.2}),eyeP=M('#1f2a44',{flatShading:false,roughness:0.15}),shine=new THREE.MeshBasicMaterial({color:'#ffffff'});
+ for(const sx of [-1,1]){const ea=mesh(SPH(0.11,12,10),fur);ea.position.set(sx*0.27,0.32,0.04);h.add(ea);const ei=mesh(SPH(0.065,10,8),pink);ei.scale.z=0.5;ei.position.set(sx*0.27,0.32,0.12);h.add(ei);
+  const ew=mesh(SPH(0.115,16,12),eyeW);ew.scale.z=0.6;ew.position.set(sx*0.15,0.07,0.3);h.add(ew);const pu=mesh(SPH(0.075,14,10),eyeP);pu.scale.z=0.5;pu.position.set(sx*0.145,0.065,0.365);h.add(pu);
+  const hl=new THREE.Mesh(SPH(0.026,8,6),shine);hl.position.set(sx*0.145+0.03,0.1,0.4);h.add(hl);
+  const mz=mesh(SPH(0.12,14,10),cream);mz.scale.set(1,0.8,0.7);mz.position.set(sx*0.075,-0.11,0.31);h.add(mz);
+  const ck=mesh(SPH(0.06,10,8),M('#fb7185',sm));ck.scale.z=0.4;ck.position.set(sx*0.25,-0.07,0.27);h.add(ck);}
+ const ns=mesh(SPH(0.07,12,8),M('#7c2d12',{flatShading:false,roughness:0.35}));ns.scale.set(1.2,0.75,0.7);ns.position.set(0,-0.05,0.38);h.add(ns);
+ const mo=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.012,6,12,Math.PI),M('#7c2d12',sm));mo.rotation.z=Math.PI;mo.position.set(0,-0.15,0.385);h.add(mo);
+ g.traverse(o=>{if(o.isMesh&&o.material!==shine)o.castShadow=true;});g.position.set(SPAWN.x+1.5,H(SPAWN.x+1.5,SPAWN.z+1),SPAWN.z+1);scene.add(g);}
 // Các bạn trên đảo + đồ vật sở thích
 function makeProp(k){const g=new THREE.Group();
  if(k==='coins'){const t=mesh(BOX(1.4,0.8,0.9),M('#a0693a'));t.position.y=0.4;g.add(t);for(let i=0;i<4;i++){const s=mesh(CYL(0.15,0.15,0.1+i*0.08,10),M('#fbbf24',{metalness:0.5,roughness:0.3}));s.position.set(-0.45+i*0.3,0.85+i*0.04,0);g.add(s);}}
@@ -1075,9 +1181,9 @@ function renderSteps(){const n=nextSt();let h='';for(let i=1;i<=NST;i++){const s
 function renderHud(){const xp=PR.xp,lv=level(xp);setTxt('lvB',lv);setTxt('xpT',`${xp} XP · cấp ${lv}`);$('#xpBar').style.width=(xp%100)+'%';setTxt('coinT',PR.coins);setTxt('streakT',PR.streak.n||1);
  setHTML('tSound',I(Snd.on?'vol':'mute')+`<span class="lbl">${Snd.on?'Âm thanh':'Đã tắt'}</span>`);}
 function teleportTo(i,cb){if(panel)closePanel(true);const s=ST[i];const f=$('#fade');f.style.opacity=1;Snd.whoosh();
- setTimeout(()=>{const dx=s.tx-s.x,dz=s.tz-s.z,l=Math.hypot(dx,dz)||1;const x=s.tx+dx/l*2.4,z=s.tz+dz/l*2.4;player.g.position.set(x,H(x,z),z);pFacing=Math.atan2(-dx,-dz);owl.g.position.set(x+1.5,H(x,z)+2.4,z+1);cam.look.set(x,1,z);moveTarget=null;moveMark.visible=false;f.style.opacity=0;cb&&cb();},260);}
+ setTimeout(()=>{const dx=s.tx-s.x,dz=s.tz-s.z,l=Math.hypot(dx,dz)||1;const x=s.tx+dx/l*2.4,z=s.tz+dz/l*2.4;player.g.position.set(x,H(x,z),z);pFacing=Math.atan2(-dx,-dz);owl.g.position.set(x+1.5,H(x+1.5,z+1),z+1);cam.look.set(x,1,z);moveTarget=null;moveMark.visible=false;f.style.opacity=0;cb&&cb();},260);}
 
-// ---- Cú Owlie: hộp thoại ----
+// ---- Sư tử Leo: hộp thoại ----
 const Owl={lines:[],i:0,typing:false,full:'',shown:0,done:null,btns:null,
  say(lines,{done=null,btns=null}={}){this.lines=[].concat(lines);this.i=0;this.done=done;this.btns=btns;$('#owl').classList.remove('hidden');$('#owlMini').classList.add('hidden');this.show();},
  show(){const raw=this.lines[this.i];this.full=raw;this.plain=raw.replace(/<[^>]+>/g,'');this.shown=0;this.typing=true;$('#owlText').textContent='';this.renderBtns();},
@@ -1175,7 +1281,7 @@ STATION[1]=()=>{const W={i:0,c:0,list:shuffle(WARM),opened:0,ans:null,part:1};
   TTS.say(it.a);const last=W.i===W.list.length-1;
   $('#w1fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?(W.opened<=3?'✔ Tinh mắt quá! +15 XP (chỉ mở '+W.opened+' ô)':'✔ Chính xác! +10 XP'):'✘ Chưa đúng.'}</b><div class="row" style="margin-top:6px">${spk(it.a)}<span style="font-size:20px;font-weight:900" class="en">${it.a}</span><span>– ${it.vi}</span></div></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" id="w1n">${last?'Tiếp tục':'Bức tranh tiếp'} ${I('right')}</button></div>`;
   bindSay(body());$('#w1n').onclick=()=>{Snd.click();if(last)part2();else{W.i++;round();}};};
- const part2=()=>{W.part=2;body().innerHTML=`<div class="note"><b>Warm-up – Hobby:</b> Cú Owlie hỏi em 4 câu về sở thích. Nghe câu hỏi, chọn câu trả lời <b>đúng ngữ pháp</b>, rồi tự ghi âm câu trả lời của em.</div><div id="w1q" style="margin-top:10px"></div>`;
+ const part2=()=>{W.part=2;body().innerHTML=`<div class="note"><b>Warm-up – Hobby:</b> Sư tử Leo hỏi em 4 câu về sở thích. Nghe câu hỏi, chọn câu trả lời <b>đúng ngữ pháp</b>, rồi tự ghi âm câu trả lời của em.</div><div id="w1q" style="margin-top:10px"></div>`;
   runMCQ($('#w1q'),WARMQ.map(q=>({...q,q:`<span class="en">${q.q}</span>`,say:q.q,autoSay:true,rec:q.o[q.a],key:'wq:'+q.q,skill:'speak'})),{skill:'speak',sayAns:true,prefix:'Warm-up · ',onDone:c2=>{const c=W.c+c2,t=WARM.length+WARMQ.length;const r=finishStation(1,c,t);
    body().innerHTML=resultHTML(1,c,t,r,`<p style="font-size:13.5px">Tranh: ${W.c}/6 · Hỏi – đáp: ${c2}/4</p><div class="note warn" style="text-align:left">💡 Mẫu câu: <b>What do you like doing in your free time?</b> – <b>I like + V-ing</b> (I like playing football.)</div>`);bindResult(body(),1,STATION[1]);}});};
  openPanel({kind:'modal',html:()=>`${head(1,'Ô Cửa Bí Mật','Warm-up · What activity is it? – Mở ô, đoán hoạt động')}<div class="note">Bấm vào các ô màu để mở dần bức tranh. Đoán xem bạn nhỏ đang làm gì! <b>Mở ít ô (≤ 3) mà đoán đúng</b> được thưởng thêm 5 XP.</div><div id="w1" style="margin-top:12px"></div>`,bind:()=>round()});};
@@ -1549,10 +1655,12 @@ function updatePlayer(dt){
  p.y=lerp(p.y,H(p.x,p.z),Math.min(1,dt*15));player.g.rotation.y=pFacing;animChibi(player,speed,dt);
  if(moveMark.visible)moveMark.scale.setScalar(1+0.15*Math.sin(clock*6));
  for(const c of coins){if(c.taken)continue;if(Math.hypot(p.x-c.x,p.z-c.z)<1.3){c.taken=true;c.m.visible=false;addCoins(1);PR.picked=(PR.picked||0)+1;save();Snd.coin();burstFX(c.x,c.m.position.y,c.z,'#fde047',10,4);if(PR.picked>=20)giveBadge('coins');}}}
-function updateOwl(dt){const p=player.g.position;const side=pFacing+Math.PI*0.75;const tx=p.x+Math.sin(side)*1.7,tz=p.z+Math.cos(side)*1.7;const g=owl.g;
- g.position.x=lerp(g.position.x,tx,Math.min(1,dt*3));g.position.z=lerp(g.position.z,tz,Math.min(1,dt*3));g.position.y=lerp(g.position.y,H(g.position.x,g.position.z)+2.3+Math.sin(clock*3)*0.2,Math.min(1,dt*4));
+function updateOwl(dt){const p=player.g.position;const side=pFacing+Math.PI*0.75;const tx=p.x+Math.sin(side)*1.7,tz=p.z+Math.cos(side)*1.7;const g=owl.g;const ox=g.position.x,oz=g.position.z;
+ g.position.x=lerp(g.position.x,tx,Math.min(1,dt*3));g.position.z=lerp(g.position.z,tz,Math.min(1,dt*3));
+ const sp=Math.hypot(g.position.x-ox,g.position.z-oz)/Math.max(dt,1e-3),mv=clamp(sp/4,0,1);owl.ph+=dt*Math.min(sp,8)*2.2;const a=Math.sin(owl.ph)*0.6*mv;
+ g.position.y=lerp(g.position.y,H(g.position.x,g.position.z)+Math.abs(Math.sin(owl.ph))*0.06*mv,Math.min(1,dt*8));
  const look=!$('#owl').classList.contains('hidden')?cam.cy:pFacing;g.rotation.y+=angDiff(look/DEG,g.rotation.y/DEG)*DEG*Math.min(1,dt*5);
- const f=Math.sin(clock*14)*0.6;owl['w-1'].rotation.z=f;owl['w1'].rotation.z=-f;}
+ owl.legs[0].rotation.x=a;owl.legs[1].rotation.x=-a;owl.legs[2].rotation.x=-a;owl.legs[3].rotation.x=a;owl.tail.rotation.z=Math.sin(clock*4)*0.45;owl.head.rotation.z=Math.sin(clock*1.6)*0.06;}
 function updateNPCs(dt){const p=player.g.position;for(const n of npcs){const g=n.c.g;const d=Math.hypot(p.x-g.position.x,p.z-g.position.z);let face=n.baseFace;if(d<7||n.talkT>0)face=Math.atan2(p.x-g.position.x,p.z-g.position.z);if(n.talkT>0)n.talkT-=dt;
   g.rotation.y+=angDiff(face/DEG,g.rotation.y/DEG)*DEG*Math.min(1,dt*5);g.position.y=H(g.position.x,g.position.z)+Math.abs(Math.sin(clock*3+n.x))*0.08;n.c.arms[1].rotation.x=d<5?-2.6+Math.sin(clock*8)*0.3:0;}}
 function updateWorld(dt){const t=clock;
@@ -1626,7 +1734,7 @@ $('#startBtn').onclick=()=>{Snd.init();if(creating){const nm=($('#nameIn').value
  const n=nextSt();
  if(n>1||n===0){const k=n||9;teleportTo(k);setTimeout(()=>Owl.say([`Chào mừng <strong>${esc(PR.name)}</strong> quay lại! ${n?`Mình đưa em tới <strong>Trạm ${n} – ${ST[n].name}</strong> rồi đó.`:'Em đã hoàn thành cả 9 trạm! Có thể chơi lại bất kỳ trạm nào để lấy thêm sao.'}`]),500);}
  else{player.g.position.set(SPAWN.x,H(SPAWN.x,SPAWN.z),SPAWN.z);pFacing=Math.PI;
-  setTimeout(()=>Owl.say([`Hello <strong>${esc(PR.name)}</strong>! Mình là cú <strong>Owlie</strong> – hướng dẫn viên của <strong>Đảo Sở Thích</strong> (Hobby Island).`,'Hôm nay chúng ta ôn <strong>Unit 1: Hobbies</strong>: Lesson 1 – Getting Started và Review 1 – Lesson 2: Skills. Có <strong>9 trạm</strong>, cuối cùng là trận đấu với <strong>Quái vật Lãng Quên</strong>!',`Mỗi câu đúng được <strong>+10 XP</strong>. Nhặt <strong>xu vàng</strong> trên đường để mua gợi ý. ${isTouch?'Kéo joystick hoặc chạm xuống đất để đi.':'Dùng WASD hoặc bấm chuột xuống đất để đi, tới nơi thì nhấn E.'}`,'Đầu tiên, hãy đến <strong>Trạm 1 – Ô Cửa Bí Mật</strong> (cột sáng màu cam). Đi theo mũi tên vàng nhé!'],{btns:[{t:"Let's go!",pri:true}]}),400);}
+  setTimeout(()=>Owl.say([`Hello <strong>${esc(PR.name)}</strong>! Mình là sư tử <strong>Leo</strong> – hướng dẫn viên của <strong>Đảo Sở Thích</strong> (Hobby Island).`,'Hôm nay chúng ta ôn <strong>Unit 1: Hobbies</strong>: Lesson 1 – Getting Started và Review 1 – Lesson 2: Skills. Có <strong>9 trạm</strong>, cuối cùng là trận đấu với <strong>Quái vật Lãng Quên</strong>!',`Mỗi câu đúng được <strong>+10 XP</strong>. Nhặt <strong>xu vàng</strong> trên đường để mua gợi ý. ${isTouch?'Kéo joystick hoặc chạm xuống đất để đi.':'Dùng WASD hoặc bấm chuột xuống đất để đi, tới nơi thì nhấn E.'}`,'Đầu tiên, hãy đến <strong>Trạm 1 – Ô Cửa Bí Mật</strong> (cột sáng màu cam). Đi theo mũi tên vàng nhé!'],{btns:[{t:"Let's go!",pri:true}]}),400);}
  setTimeout(()=>$('#keyhint').classList.add('hidden'),20000);};
 $('#teachBtn').onclick=()=>{Snd.init();teacherGate();};
 renderProfiles();
