@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://english-quest-beige-iota.vercel.app/sitemap.xml
