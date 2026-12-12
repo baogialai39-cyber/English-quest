@@ -1772,8 +1772,26 @@ function review(box,list,back){let i=0,ok=0;const B=$('#nbB');const show=()=>{if
    $('#rvY').onclick=()=>{if(!w.fixed)questTick('review');w.fixed=true;ok++;addXP(5);save();Snd.good();i++;show();};$('#rvN').onclick=()=>{Snd.pop();i++;show();};};};show();}
 function badgesPanel(){openPanel({kind:'modal',html:()=>`${head(0,'Bộ sưu tập huy hiệu',`Em đã có ${PR.badges.length}/${BADGES.length} huy hiệu`)}<div class="badges">${BADGES.map(b=>`<div class="bdg ${PR.badges.includes(b.k)?'on':''}"><div class="md">${b.e}</div><b>${b.n}</b>${b.d}</div>`).join('')}</div>`});}
 function rankRows(){return Object.values(DB.profiles).sort((a,b)=>b.xp-a.xp);}
-function rankPanel(){if(!(PR&&PR.online&&Cloud.on))return rankLocal();openPanel({kind:'modal',narrow:true,html:()=>`${head(0,'Bảng xếp hạng cả lớp','Lớp '+esc(PR.online.cname||PR.online.code))}<div class="row" style="justify-content:flex-end"><button class="btn sm" id="rkLoc">📱 Xem hồ sơ trên máy này</button></div><div id="rkB"></div>`,bind:async()=>{$('#rkLoc').onclick=rankLocal;await Cloud.push();classBoard($('#rkB'));}});}
-function rankLocal(){openPanel({kind:'modal',narrow:true,html:()=>`${head(0,'Bảng xếp hạng','Các hồ sơ học sinh trên máy này')}<table class="t"><tr><th>#</th><th>Tên</th><th>Lớp</th><th>Cấp</th><th>XP</th><th>Trạm</th></tr>${rankRows().map((p,k)=>`<tr style="${p.id===PR.id?'background:#fff7d6;font-weight:800':''}"><td>${['🥇','🥈','🥉'][k]||k+1}</td><td>${esc(p.name)}</td><td>${esc(p.cls)}</td><td>${level(p.xp)}</td><td>${p.xp}</td><td>${doneCount(p)}/9</td></tr>`).join('')}</table><p style="font-size:12.5px;color:var(--mut)">Bảng xếp hạng chỉ tính các bạn chơi trên cùng thiết bị này.</p>`});}
+function rankPanel(tab){const cls=!!(PR&&PR.online&&Cloud.on);if(typeof tab!=='string')tab=null;tab=tab||(World.on?'w':cls?'c':'l');let tm=null;
+ openPanel({kind:'modal',narrow:true,html:()=>`${head(0,'Bảng xếp hạng',tab==='w'?'Toàn bộ người chơi English Quest · cập nhật trực tiếp':tab==='c'?'Cả lớp '+esc(PR.online.cname||PR.online.code):'Các hồ sơ học sinh trên máy này')}
+ <div class="tabs"><button data-rk="w" class="${tab==='w'?'on':''}">🌍 Toàn bộ người chơi</button>${cls?`<button data-rk="c" class="${tab==='c'?'on':''}">🏫 Cả lớp</button>`:''}<button data-rk="l" class="${tab==='l'?'on':''}">📱 Trên máy này</button></div><div id="rkB"></div>`,
+ close:()=>clearInterval(tm),
+ bind:async box=>{$$('[data-rk]',box).forEach(b=>b.onclick=()=>rankPanel(b.dataset.rk));const B=box.querySelector('#rkB');
+  if(tab==='c'){await Cloud.push();classBoard(B);}
+  else if(tab==='l')B.innerHTML=rankLocalHTML();
+  else tm=await worldBoard(B);}});}
+function rankLocalHTML(){return `<table class="t"><tr><th>#</th><th>Tên</th><th>Lớp</th><th>Cấp</th><th>XP</th><th>Trạm</th></tr>${rankRows().map((p,k)=>`<tr style="${p.id===PR.id?'background:#fff7d6;font-weight:800':''}"><td>${['🥇','🥈','🥉'][k]||k+1}</td><td>${esc(p.name)}</td><td>${esc(p.cls)}</td><td>${level(p.xp)}</td><td>${p.xp}</td><td>${doneCount(p)}/9</td></tr>`).join('')}</table><p style="font-size:12.5px;color:var(--mut)">Bảng này chỉ tính các bạn chơi trên cùng thiết bị này.</p>`;}
+function rankLocal(){rankPanel('l');}
+// Bảng xếp hạng toàn bộ người chơi – tự tải lại mỗi 10 giây khi đang mở
+async function worldBoard(B){if(!World.on){B.innerHTML=`<div class="note">Bảng xếp hạng toàn bộ người chơi chưa bật (cần có mạng và máy chủ). Em xem tab <b>📱 Trên máy này</b> nhé.</div>`;return null;}
+ B.innerHTML='<p>Đang tải bảng xếp hạng…</p>';
+ const draw=async()=>{if(!B.isConnected)return;try{await World.push();const j=await World.top();if(!B.isConnected)return;
+  B.innerHTML=`<p style="font-size:13px;color:var(--mut);margin:6px 0">${j.total} người chơi · ${j.me?`Em đang xếp hạng <b>#${j.me.rank}</b>`:'Trả lời đúng câu hỏi để có tên trên bảng nhé!'} · <span style="color:#16a34a;font-weight:700">● cập nhật trực tiếp</span></p>
+  <table class="t"><tr><th>#</th><th>Tên</th><th>Lớp</th><th>Cấp</th><th>XP</th><th>Trạm</th></tr>${j.rows.map((r,k)=>`<tr style="${r.me?'background:#fff7d6;font-weight:800':''}"><td>${['🥇','🥈','🥉'][k]||k+1}</td><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(r.shirt)};margin-right:5px"></i>${esc(r.name)}${r.me?' (em)':''}</td><td>${esc(r.cls)}</td><td>${r.lvl}</td><td>${r.xp}</td><td>${r.st}/9</td></tr>`).join('')||'<tr><td colspan="6">Chưa có ai – em hãy là người đầu tiên!</td></tr>'}</table>
+  ${j.me&&j.me.rank>j.rows.length?`<p style="text-align:center;font-weight:800;margin:6px 0">… Em: hạng #${j.me.rank} · ${j.me.xp} XP</p>`:''}
+  <p style="font-size:12px;color:var(--mut)">Để bảo vệ thông tin, bảng chỉ hiện tên và chữ cái đầu của họ (VD: “An N.”).</p>`;}
+  catch(e){if(B.isConnected)B.innerHTML=`<div class="note bad">${esc(e.message)}</div>`;}};
+ await draw();return setInterval(draw,10000);}
 function helpPanel(){openPanel({kind:'modal',html:()=>`${head(0,'Hướng dẫn chơi','English Quest – Unit 1: Hobbies')}
  <div class="card"><h4>🎯 Mục tiêu</h4><p>Đi qua <b>9 trạm</b> trên Đảo Sở Thích. Trạm 1–5 ôn <b>Lesson 1 – Getting Started</b>; trạm 6–8 ôn <b>Review 1 – Lesson 2: Skills</b>; trạm 9 là <b>Boss</b> tổng ôn. Mỗi trạm mở khi xong trạm trước.</p></div>
  <div class="card"><h4>🕹️ Điều khiển</h4><p><b>Máy tính:</b> WASD / mũi tên để đi · bấm chuột xuống đất để tự đi tới · kéo chuột để xoay · lăn chuột để phóng to · <b>E</b> vào trạm / hỏi chuyện · <b>Esc</b> đóng bảng.</p><p><b>Máy tính bảng / điện thoại:</b> kéo joystick vàng hoặc chạm xuống đất · vuốt để xoay · bấm nút vàng để vào trạm.</p></div>
@@ -2005,16 +2023,34 @@ const Cloud={on:false,t:null,busy:false,
   let j={};try{j=await r.json();}catch(e){}if(!r.ok||j.error){const er=new Error(j.error||('Lỗi máy chủ ('+r.status+')'));er.code=r.status;throw er;}return j;},
  ev(e){if(!PR||!PR.online)return;const q=PR.online.q||(PR.online.q=[]);q.push(e);if(q.length>400)q.splice(0,q.length-400);},
  soon(){if(!PR||!PR.online)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),6000);},
- body(){const o=PR.online;const prof=JSON.parse(JSON.stringify(PR));delete prof.online;return {token:o.token,profile:prof,ev:(o.q||[]).slice(0,150)};},
+ body(){const o=PR.online;const prof=JSON.parse(JSON.stringify(PR));delete prof.online;delete prof.w;return {token:o.token,profile:prof,ev:(o.q||[]).slice(0,150)};},
  async push(){if(!PR||!PR.online||this.busy||!navigator.onLine)return;this.busy=true;const o=PR.online,b=this.body();
   try{await this.call('sync',b);o.q.splice(0,b.ev.length);o.last=Date.now();o.err='';try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){}if(o.q.length)this.soon();}
   catch(e){o.err=e.message;if(e.code===401){o.bad=true;toast('⚠️ '+esc(e.message)+' Hãy vào lại lớp ở màn hình chính.','bad',6000);}}
   this.busy=false;},
  beacon(){if(!PR||!PR.online||PR.online.bad||!navigator.sendBeacon)return;try{navigator.sendBeacon('/api/eq?a=sync',new Blob([JSON.stringify(this.body())],{type:'application/json'}));}catch(e){}}
 };
-window.__cloudSoon=()=>Cloud.soon();
+window.__cloudSoon=()=>{Cloud.soon();try{World.soon();}catch(e){}};
 addEventListener('online',()=>Cloud.soon());
 addEventListener('pagehide',()=>Cloud.beacon());
+/* =================================================================
+   BẢNG XẾP HẠNG TOÀN BỘ NGƯỜI CHƠI (API /api/world trên Vercel + Upstash Redis)
+   Mỗi hồ sơ có mã người chơi ngẫu nhiên (PR.w); điểm tự gửi lên khi thay đổi.
+   ================================================================= */
+const World={on:false,t:null,busy:false,last:'',
+ rid(n){const a='abcdefghijklmnopqrstuvwxyz0123456789';const r=crypto.getRandomValues(new Uint8Array(n));let s='';for(const x of r)s+=a[x%36];return s;},
+ ensure(){if(!PR)return null;if(!PR.w||!PR.w.id){PR.w={id:this.rid(20),sec:this.rid(32)};try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){}}return PR.w;},
+ async ping(){if(!/^https?:$/.test(location.protocol))return false;try{const r=await fetch('/api/world?a=ping',{cache:'no-store'});const j=await r.json();this.on=!!j.ok;}catch(e){this.on=false;}return this.on;},
+ data(){const w=this.ensure();let stars=0;for(let i=1;i<=NST;i++)stars+=(PR.st[i]&&PR.st[i].stars)||0;return {id:w.id,sec:w.sec,name:PR.name,cls:PR.cls,xp:PR.xp,st:doneCount(PR),stars,shirt:PR.shirt};},
+ sig(d){return JSON.stringify([d.id,d.name,d.cls,d.xp,d.st,d.stars,d.shirt]);},
+ soon(){if(!this.on||!PR)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),4000);},
+ async push(){if(!this.on||!PR||this.busy||!navigator.onLine)return null;const d=this.data();if(!(d.xp>0))return null;const sg=this.sig(d);if(sg===this.last)return null;this.busy=true;
+  try{const r=await fetch('/api/world?a=sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(r.ok&&j.ok){this.last=sg;return j;}if(r.status===429)this.soon();}catch(e){}finally{this.busy=false;}return null;},
+ beacon(){if(!this.on||!PR||!navigator.sendBeacon)return;const d=this.data();if(!(d.xp>0)||this.sig(d)===this.last)return;try{navigator.sendBeacon('/api/world?a=sync',new Blob([JSON.stringify(d)],{type:'application/json'}));}catch(e){}},
+ async top(){const w=this.ensure();let r;try{r=await fetch('/api/world?a=top&n=50&id='+encodeURIComponent(w.id),{cache:'no-store'});}catch(e){throw new Error('Không kết nối được máy chủ – kiểm tra mạng.');}const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Không tải được bảng xếp hạng.');return j;}
+};
+addEventListener('pagehide',()=>World.beacon());
+addEventListener('online',()=>World.soon());
 function joinPanel(){openPanel({kind:'modal',narrow:true,html:()=>`${head(0,'Vào lớp bằng mã lớp','Lưu tiến độ lên mạng – đổi máy vẫn chơi tiếp được')}
  <label class="field">Mã lớp (thầy cô cho)<input id="jCode" maxlength="12" placeholder="VD: 7A1THCS" autocomplete="off" style="text-transform:uppercase"></label>
  <label class="field">Họ và tên của em<input id="jName" maxlength="28" placeholder="VD: Nguyễn Minh An" autocomplete="off"></label>
@@ -2089,6 +2125,7 @@ function teacherDash(){openPanel({kind:'modal',html:()=>`${head(0,'Trang giáo v
 /* Mã cài đặt ứng dụng nằm trong khối <script> "CÀI ĐẶT ỨNG DỤNG (PWA)" phía trên */
 $('#tQuest').onclick=questPanel;$('#tShop').onclick=()=>shopPanel();
 $('#classBtn').onclick=()=>{Snd.init();joinPanel();};
+World.ping().then(ok=>{if(ok&&PR)World.soon();});
 Cloud.ping().then(ok=>{if(ok){$('#classBtn').classList.remove('hidden');$('#stNote').textContent='Không quảng cáo · Có thể lưu tiến độ online bằng mã lớp';}});
 function slugVi(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hoc-sinh';}
 
