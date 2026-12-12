@@ -298,7 +298,20 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
 .pg-steps li>i{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;flex:none}
 .pg-steps li .ic{width:22px;height:22px;color:var(--blue);margin-left:auto}
 .pg-note{margin:10px 0 0;font-size:13px;color:var(--mut);line-height:1.45}
-.pg-warn{.pg-warn{margin:10px 0 0;font-size:13.5px;line-height:1.45;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:8px 10px}
+.pg-warn{margin:10px 0 0;font-size:13.5px;line-height:1.45;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:8px 10px}
+/* ---------- Co giãn theo từng thiết bị (không tràn màn hình) ---------- */
+#start{grid-template-columns:minmax(0,1fr)}
+.st-card{max-width:100%;margin:auto}
+.st-top>div{min-width:0}
+@media (max-width:400px){
+ #start{padding:12px 10px}
+ .st-card{padding:14px 12px 14px 54px!important}
+ .st-top{gap:8px}.st-top .ow-av{width:70px;height:78px}
+ .logo-big{font-size:clamp(22px,8.4vw,32px)!important;-webkit-text-stroke-width:2px;text-shadow:0 4px 0 #174fb0}
+ .logo-big small{font-size:13px;margin-top:6px}
+ .loop4{gap:6px}.loop4 div{font-size:11.5px;padding:6px 4px}.loop4 b{font-size:12.5px}
+ .field{min-width:0!important}
+}
 /* ---------- Màn hình hẹp ---------- */
 @media (max-width:899px){
  #top{height:auto;min-height:58px;flex-wrap:wrap;gap:6px;padding:calc(var(--sat) + 6px) 8px 6px}
