@@ -355,6 +355,32 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
  #drawer{left:auto;right:0;top:0;bottom:0;width:min(440px,62vw);max-height:none;border-radius:22px 0 0 22px;padding:0 max(12px,env(safe-area-inset-right)) 12px 12px}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:740px){#streakP{display:none}.stp i{width:20px;height:20px;font-size:10px}.stp:not(:last-child):after{top:11px;left:calc(50% + 10px);width:calc(100% - 20px)}}
+/* ---------- Mọi thiết bị: hộp thoại sư tử Leo + nút "Vào trạm" ở góc dưới bên phải, nhãn trạm chỉ còn số ---------- */
+/* Máy tính / màn hình rộng: đặt cạnh bản đồ nhỏ (bản đồ ở góc dưới bên phải) */
+#owl{left:auto;right:calc(208px + env(safe-area-inset-right));bottom:calc(var(--sab) + 14px);top:auto;width:min(420px,calc(100vw - 236px))}
+#prompt{left:auto;right:calc(208px + env(safe-area-inset-right));bottom:calc(var(--sab) + 26px);top:auto;transform:none}
+#owl:not(.hidden)~#prompt{bottom:calc(var(--sab) + 190px)}
+@keyframes bobr{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+#prompt{animation-name:bobr}
+.poi:not(.npc){font-size:0;gap:0;padding:3px}.poi:not(.npc)>.ic{display:none}.poi:not(.npc) i{font-size:12px}
+/* Điện thoại / máy tính bảng dọc (bản đồ nhỏ ở góc trên bên phải, cần điều khiển góc dưới bên trái) */
+@media (max-width:899px){
+ #owl{top:auto;left:auto;right:8px;bottom:calc(var(--sab) + 10px);width:calc(100vw - 168px);min-width:210px;max-width:420px;padding:8px 10px 8px 8px;gap:6px;border-radius:18px}
+ #owl .ow-av{width:40px;height:44px}#owlText{font-size:13.5px;line-height:1.4;min-height:0;margin:2px 0 6px}
+ #owl .btn{padding:6px 10px;font-size:13px}#owl .ow-btns{gap:6px}
+ #prompt{top:auto;left:auto;right:8px;bottom:calc(var(--sab) + 14px);transform:none}
+ #owl:not(.hidden)~#prompt{bottom:calc(var(--sab) + 190px)}
+ #quest{top:calc(var(--sat) + 104px);bottom:auto;right:112px;width:min(200px,calc(100vw - 186px))}
+ #toasts{top:calc(var(--sat) + 104px);bottom:auto}
+}
+/* Điện thoại xoay ngang */
+@media (orientation:landscape) and (max-height:520px){
+ #owl{left:auto;right:max(8px,env(safe-area-inset-right));bottom:calc(var(--sab) + 8px);width:min(390px,calc(100vw - 150px - env(safe-area-inset-left)))}
+ #prompt{top:auto;bottom:calc(var(--sab) + 12px);left:auto;right:max(12px,env(safe-area-inset-right));transform:none}
+ #owl:not(.hidden)~#prompt{bottom:calc(var(--sab) + 150px)}
+ #quest{top:calc(var(--sat) + 148px);right:max(8px,env(safe-area-inset-right));width:200px}
+ #toasts{top:calc(var(--sat) + 46px)}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"./three.module.js"}}
