@@ -64,7 +64,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lvl b.badge{width:32px;height:32px;border-radius:50%;background:var(--yel);color:#3b2a00;display:grid;place-items:center;font-weight:900;font-size:14px;border:2px solid #fff}
 .lvl small{display:block;font-size:10.5px;opacity:.9}.lvl .xpb{width:84px;height:7px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:3px}.lvl .xpb i{display:block;height:100%;background:var(--yel);width:0;transition:width .4s}
 .pill{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.18);border-radius:14px;padding:7px 10px;font-weight:800;font-size:14px;white-space:nowrap}
-.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#fbbf24 45%,#d97706);border:2px solid #b45309;display:inline-grid;place-items:center;font-size:10px;color:#7c2d12;font-weight:900;flex:none}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#fbbf24 45%,#d97706);border:2px solid #b45309;display:inline-grid;place-items:center;font-size:10px;color:#7c2d12;font-weight:900;flex:none;box-shadow:inset 0 0 0 2.5px #fde68a,inset 0 0 0 4px #d97706}
+.coin.s{width:15px;height:15px;border-width:1.5px;vertical-align:-3px;box-shadow:inset 0 0 0 2px #fde68a,inset 0 0 0 3px #d97706}
 .tools{display:flex;gap:5px;flex:none}
 .tb{height:40px;min-width:40px;border-radius:12px;border:0;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:13px;font-weight:700;white-space:nowrap;color:#fff}
 .tb:hover{background:rgba(255,255,255,.28)}
@@ -411,7 +412,7 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
  <nav id="steps"></nav>
  <div class="hud">
   <div class="lvl" title="Cấp độ và điểm kinh nghiệm (XP)"><b class="badge" id="lvB">1</b><div><small id="xpT">0 XP</small><div class="xpb"><i id="xpBar"></i></div></div></div>
-  <div class="pill" title="Xu vàng"><span class="coin">★</span><span id="coinT">0</span></div>
+  <div class="pill" title="Xu vàng"><span class="coin"></span><span id="coinT">0</span></div>
   <div class="pill" title="Chuỗi ngày học liên tiếp" id="streakP">🔥 <span id="streakT">1</span></div>
  </div>
  <div class="tools">
@@ -2021,9 +2022,9 @@ function trailTick(dt,speed){if(!PR||!PR.eq||speed<1.2)return;const it=shopIt(PR
 function shopPanel(cat='shirt'){const render=box=>{const E=eqOf();
  box.querySelector('#spT').innerHTML=`<div class="tabs">${SHOP_CATS.map(([k,n])=>`<button data-sc="${k}" class="${k===cat?'on':''}">${n}</button>`).join('')}</div>`;
  const prev=it=>it.cat==='shirt'?`<i class="sw" style="background:${it.c||PR.shirt}"></i>`:it.cat==='hat'?(it.crown?'<i class="sw emo">👑</i>':`<i class="sw hat" style="background:${it.c}"></i>`):it.cat==='owl'?`<i class="sw emo" style="filter:${it.f};background:none">${LION_SVG('lsp-'+it.id+'-')}</i>`:`<i class="sw emo">${it.e}</i>`;
- box.querySelector('#spB').innerHTML=`<div class="row" style="justify-content:space-between"><span class="sticker">Em đang có: ★ ${PR.coins} xu</span><span style="font-size:12.5px;color:var(--mut)">Kiếm xu: trả lời đúng, xong trạm, nhặt xu trên đảo, làm nhiệm vụ hằng ngày</span></div>
+ box.querySelector('#spB').innerHTML=`<div class="row" style="justify-content:space-between"><span class="sticker">Em đang có: <span class="coin s"></span> ${PR.coins} xu</span><span style="font-size:12.5px;color:var(--mut)">Kiếm xu: trả lời đúng, xong trạm, nhặt xu trên đảo, làm nhiệm vụ hằng ngày</span></div>
  <div class="shop">${SHOP.filter(x=>x.cat===cat).map(it=>{const own=owned(it),on=E[cat]===it.id;return `<div class="si ${on?'on':''}">${prev(it)}<b>${it.n}</b>
-  ${on?'<span class="sticker" style="background:#bbf7d0">Đang dùng</span>':own?`<button class="btn sm pri" data-use="${it.id}">Dùng</button>`:`<button class="btn sm yel" data-buy="${it.id}" ${PR.coins<it.p?'disabled':''}>★ ${it.p} xu</button>`}</div>`;}).join('')}</div>`;
+  ${on?'<span class="sticker" style="background:#bbf7d0">Đang dùng</span>':own?`<button class="btn sm pri" data-use="${it.id}">Dùng</button>`:`<button class="btn sm yel" data-buy="${it.id}" ${PR.coins<it.p?'disabled':''}><span class="coin s"></span> ${it.p} xu</button>`}</div>`;}).join('')}</div>`;
  $$('[data-sc]',box).forEach(b=>b.onclick=()=>{cat=b.dataset.sc;Snd.click();render(box);});
  $$('[data-use]',box).forEach(b=>b.onclick=()=>{E[cat]=b.dataset.use;save();applyLook();Snd.pop();render(box);});
  $$('[data-buy]',box).forEach(b=>b.onclick=()=>{const it=shopIt(b.dataset.buy);if(PR.coins<it.p){toast('Em chưa đủ xu – làm nhiệm vụ hằng ngày để kiếm thêm nhé!','bad');Snd.bad();return;}
