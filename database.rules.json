@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^(sanh|english|hoibai|thidua|lop_[a-z0-9]{1,12}|p_[a-z0-9]{3,16})$/)",
+        "msgs": {
+          "$m": {
+            ".write": "auth != null && $room.matches(/^(sanh|english|hoibai|thidua|lop_[a-z0-9]{1,12}|p_[a-z0-9]{3,16})$/) && $m.matches(/^[-0-9A-Za-z_]{20}$/) && ((!data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().parent().parent().child('last').child(auth.uid).val() === now) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['u', 'n', 't', 'ts'])",
+            "u": { ".validate": "newData.val() === auth.uid && (!data.exists() || data.val() === newData.val())" },
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24 && (!data.exists() || data.val() === newData.val())" },
+            "c": { ".validate": "newData.isString() && newData.val().length <= 12 && (!data.exists() || data.val() === newData.val())" },
+            "t": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140 && (!data.exists() || data.val() === newData.val())" },
+            "s": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/) && (!data.exists() || data.val() === newData.val())" },
+            "ts": { ".validate": "(!data.exists() && newData.val() === now) || data.val() === newData.val()" },
+            "r": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists() && !data.exists() && newData.val() === true",
+                ".validate": "newData.val() === true"
+              }
+            },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "last": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.val() === now && (!data.exists() || now - data.val() >= 2500)"
+      }
+    }
+  }
+}

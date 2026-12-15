@@ -329,6 +329,11 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
  .loop4{gap:6px}.loop4 div{font-size:11.5px;padding:6px 4px}.loop4 b{font-size:12.5px}
  .field{min-width:0!important}
 }
+/* Thanh công cụ co lại vừa màn hình hẹp (có thêm nút Trò chuyện) */
+@media (max-width:430px) and (orientation:portrait){
+ .tools{flex:1 1 100%;min-width:0;justify-content:space-between;gap:2px}
+ .tools .tb{flex:1 1 0;min-width:0;max-width:40px;padding:0}
+}
 /* ---------- Màn hình hẹp ---------- */
 @media (max-width:899px){
  #top{height:auto;min-height:58px;flex-wrap:wrap;gap:6px;padding:calc(var(--sat) + 6px) 8px 6px}
@@ -419,6 +424,7 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
   <button class="tb" id="tNote" title="Sổ tay: từ vựng, ngữ pháp, cần ôn"><span data-ic="book"></span><span class="lbl">Sổ tay</span></button>
   <button class="tb" id="tBadge" title="Huy hiệu"><span data-ic="medal"></span><span class="lbl">Huy hiệu</span></button>
   <button class="tb" id="tRank" title="Bảng xếp hạng"><span data-ic="trophy"></span><span class="lbl">Xếp hạng</span></button>
+  <button class="tb" id="tChat" title="Trò chuyện với bạn bè"><span class="emo">💬</span><span class="lbl">Trò chuyện</span></button>
   <button class="tb" id="tQuest" title="Nhiệm vụ hằng ngày"><span class="emo">🎯</span><span class="lbl">Nhiệm vụ</span><i class="dot"></i></button>
   <button class="tb inst hidden" id="tInstall" title="Cài đặt ứng dụng English Quest"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Cài đặt</span></button>
   <button class="tb" id="tShop" title="Cửa hàng"><span class="emo">🛒</span><span class="lbl">Cửa hàng</span></button>
@@ -510,6 +516,7 @@ setTimeout(function(){if(!window.__booted){var f=document.getElementById('fatal'
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hash!=='#test'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW:',e);});});}
 })();
 </script>
+<script src="chat.js?v=1"></script>
 <script type="module">
 import * as THREE from 'three';
 window.__booted=true;
@@ -2146,7 +2153,13 @@ World.ping().then(ok=>{if(ok&&PR)World.soon();});
 Cloud.ping().then(ok=>{if(ok){$('#classBtn').classList.remove('hidden');$('#stNote').textContent='Không quảng cáo · Có thể lưu tiến độ online bằng mã lớp';}});
 function slugVi(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hoc-sinh';}
 
-$('#tNote').onclick=()=>notebook();$('#tBadge').onclick=badgesPanel;$('#tRank').onclick=rankPanel;$('#tHelp').onclick=helpPanel;
+$('#tNote').onclick=()=>notebook();$('#tBadge').onclick=badgesPanel;$('#tRank').onclick=rankPanel;
+// ---- Trò chuyện nhiều phòng (code riêng trong chat.js) ----
+window.__eqToast=(t,k)=>toast(t,k);
+if(!(window.EQChat&&EQChat.enabled))$('#tChat').classList.add('hidden'); // chỉ hiện khi đã kết nối Firebase (chat.js)
+$('#tChat').onclick=()=>openPanel({kind:'modal',html:()=>`${head(0,'💬 Trò chuyện','Nói chuyện với bạn bè trên Đảo Sở Thích · Hãy lịch sự nhé!')}<div id="chatRoot"></div>`,
+ bind:b=>{const el=b.querySelector('#chatRoot');if(window.EQChat)EQChat.mount(el,{name:PR.name,cls:PR.cls,shirt:PR.shirt});else el.innerHTML='<div class="note warn">Chưa tải được phần trò chuyện. Hãy kiểm tra mạng rồi mở lại.</div>';},
+ close:()=>{if(window.EQChat)EQChat.unmount();}});$('#tHelp').onclick=helpPanel;
 $('#tSound').onclick=()=>{Snd.init();soundPanel();};
 $('#tHome').onclick=()=>{if(panel)closePanel(true);save();started=false;Q5.on=false;questCard();for(const id of ['#top','#mini','#owl','#owlMini','#keyhint','#prompt'])$(id).classList.add('hidden');renderProfiles();$('#start').classList.remove('hidden');};
 
