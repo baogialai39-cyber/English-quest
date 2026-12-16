@@ -12,8 +12,8 @@
   'use strict';
 
   const FIREBASE = {
-    apiKey: '',        // ví dụ: 'AIzaSy...'
-    databaseURL: ''    // ví dụ: 'https://english-quest-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app'
+    apiKey: 'AIzaSyAH5LkgvCIGvIvkFixf5vOSdu9mb2xkP38',
+    databaseURL: 'https://english-quest-7af66-default-rtdb.asia-southeast1.firebasedatabase.app'
   };
 
   // Chỉ dùng khi chạy thử trên máy (bộ giả lập Firebase); trang thật bỏ qua.
