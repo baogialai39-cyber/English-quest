@@ -28,7 +28,7 @@
   // ---------------- Danh sách phòng ----------------
   const ROOMS = [
     { id: 'sanh', e: '🌍', n: 'Sảnh chung', d: 'Chào hỏi mọi người trên Đảo Sở Thích' },
-    { id: 'english', e: '🇬🇧', n: 'English Corner', d: 'Chỉ nói Tiếng Anh nhé! English only, please.' },
+    { id: 'english', e: '🗣️', n: 'English Corner', d: 'Chỉ nói Tiếng Anh nhé! English only, please.' },
     { id: 'hoibai', e: '📚', n: 'Hỏi bài', d: 'Hỏi – đáp về từ vựng, ngữ pháp Unit 1' },
     { id: 'thidua', e: '🏆', n: 'Thi đua', d: 'Khoe điểm, rủ nhau cùng học' }
   ];
@@ -139,6 +139,14 @@
 .eqc-rm.on{background:var(--blue,#1e63d6);border-color:var(--blue,#1e63d6);color:#fff}
 .eqc-rm .e{font-size:17px}
 .eqc-add{border-style:dashed;color:var(--mut,#6b7280)}
+.eqc-join{display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--blue,#1e63d6);border-radius:12px;padding:8px;flex:none}
+.eqc-join.hidden{display:none}
+.eqc-join div{display:flex;gap:6px}
+.eqc-join input{flex:1;min-width:0;border:2px solid var(--line,#e8dcbc);border-radius:10px;padding:7px 9px;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+.eqc-join input:focus{outline:none;border-color:var(--blue,#1e63d6)}
+.eqc-join small{font-size:11.5px;color:var(--mut,#6b7280);line-height:1.3}
+.eqc-join small.bad{color:#dc2626;font-weight:700}
+.eqc-m .act.arm{color:#fff;background:#dc2626;border-radius:8px;padding:1px 7px}
 .eqc-main{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff;border:2px solid var(--line,#e8dcbc);border-radius:16px;overflow:hidden}
 .eqc-hd{padding:9px 12px;border-bottom:2px solid var(--line,#e8dcbc);display:flex;align-items:center;gap:8px}
 .eqc-hd b{font-size:15px}.eqc-hd small{display:block;color:var(--mut,#6b7280);font-size:12px}
@@ -170,6 +178,9 @@
  .eqc-side{width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:2px;scrollbar-width:none}
  .eqc-side::-webkit-scrollbar{display:none}
  .eqc-rm{flex:none;padding:6px 10px;font-size:13px}
+ .eqc-join{width:min(270px,78vw)}
+ .eqc-join small{display:none}
+ .eqc-join small.bad{display:block}
  .eqc-m{max-width:90%}
 }
 @media (orientation:landscape) and (max-height:520px){
@@ -190,7 +201,8 @@
     const R = roomOf(room);
     root.innerHTML = `<div class="eqc">
   <div class="eqc-side">${allRooms().map((r) => `<button class="eqc-rm ${r.id === room ? 'on' : ''}" data-room="${esc(r.id)}" title="${esc(r.d)}"><span class="e">${r.e}</span><span>${esc(r.n)}</span></button>`).join('')}
-   <button class="eqc-rm eqc-add" data-add><span class="e">➕</span><span>Vào phòng bằng mã</span></button></div>
+   <button class="eqc-rm eqc-add" data-add><span class="e">➕</span><span>Vào phòng bằng mã</span></button>
+   <div class="eqc-join hidden"><div><input id="eqcCode" maxlength="16" autocomplete="off" enterkeyhint="go" placeholder="VD: nhom7a"><button class="btn sm pri" id="eqcJoin">Vào</button></div><small id="eqcJoinMsg">3–16 chữ cái hoặc số, không dấu. Bạn bè nhập cùng mã sẽ vào chung một phòng.</small></div></div>
   <div class="eqc-main">
    <div class="eqc-hd"><span style="font-size:22px">${R.e}</span><div style="min-width:0"><b>${esc(R.n)}</b><small>${esc(R.d)}</small></div><span class="eqc-st">Đang kết nối…</span></div>
    <div class="eqc-list" aria-live="polite"><div class="eqc-empty">Đang tải tin nhắn…</div></div>
@@ -199,7 +211,11 @@
    <div class="eqc-rule">🛡️ Lịch sự, tôn trọng bạn bè. Không chia sẻ số điện thoại, địa chỉ, mật khẩu. Thấy tin xấu hãy bấm <b>⚑ Báo cáo</b>.</div>
   </div></div>`;
     root.querySelectorAll('[data-room]').forEach((b) => (b.onclick = () => switchRoom(b.dataset.room)));
-    root.querySelector('[data-add]').onclick = addRoom;
+    const jf = $('.eqc-join'), ci = $('#eqcCode');
+    root.querySelector('[data-add]').onclick = () => { jf.classList.toggle('hidden'); if (!jf.classList.contains('hidden')) { ci.focus(); jf.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } };
+    ci.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addRoom(); } else if (e.key === 'Escape') { e.preventDefault(); jf.classList.add('hidden'); } };
+    ci.onkeyup = (e) => e.stopPropagation();
+    $('#eqcJoin').onclick = addRoom;
     root.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { const i = $('#eqcIn'); i.value = b.dataset.q; i.focus(); }));
     const inp = $('#eqcIn');
     inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
@@ -231,9 +247,9 @@
       return `<div class="eqc-m ${mine ? 'me' : ''}"><div class="who">${mine ? acts + ' ' + who : who + ' ' + acts}</div><div class="bb">${esc(clean(m.t))}</div></div>`;
     }).join('');
     box.innerHTML = rows || '<div class="eqc-empty">Chưa có tin nhắn nào.<br>Hãy là người đầu tiên chào mọi người nhé! 👋</div>';
-    box.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => del(b.dataset.del)));
-    box.querySelectorAll('[data-rep]').forEach((b) => (b.onclick = () => report(b.dataset.rep)));
-    box.querySelectorAll('[data-mute]').forEach((b) => (b.onclick = () => mute(b.dataset.mute)));
+    box.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => twoTap(b, () => del(b.dataset.del))));
+    box.querySelectorAll('[data-rep]').forEach((b) => (b.onclick = () => twoTap(b, () => report(b.dataset.rep))));
+    box.querySelectorAll('[data-mute]').forEach((b) => (b.onclick = () => twoTap(b, () => mute(b.dataset.mute))));
     if (near || box.dataset.first !== '1') { box.scrollTop = box.scrollHeight; box.dataset.first = '1'; }
   }
 
@@ -315,15 +331,19 @@
     if (btn) btn.disabled = false;
     if (inp && root && root.isConnected) inp.focus();
   }
+  // Bấm lần 1: nút đổi thành "Chắc chưa?"; bấm lần 2 (trong 3 giây) mới thực hiện
+  function twoTap(b, fn) {
+    if (b.classList.contains('arm')) { fn(); return; }
+    const old = b.textContent; b.classList.add('arm'); b.textContent = 'Chắc chưa?';
+    setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = old; } }, 3000);
+  }
   async function del(k) {
     try { const r = await write('DELETE', 'rooms/' + room + '/msgs/' + k); if (!r.ok) note('Không thu hồi được tin nhắn.', true); } catch (e) { note('Mất mạng.', true); }
   }
   async function report(k) {
-    if (!confirm('Báo cáo tin nhắn này là không phù hợp?\nTin bị ' + HIDE_AT + ' bạn báo cáo sẽ tự ẩn.')) return;
     try { const a = await signIn(); const r = await write('PUT', 'rooms/' + room + '/msgs/' + k + '/r/' + a.uid, true); note(r.ok ? 'Cảm ơn em đã báo cáo!' : 'Em đã báo cáo tin này rồi.', !r.ok); } catch (e) { note('Mất mạng.', true); }
   }
   function mute(uid) {
-    if (!confirm('Ẩn mọi tin nhắn của bạn này trên máy của em?')) return;
     const m = muted(); if (!m.includes(uid)) m.push(uid); lsSet(K_MUTE, m.slice(-200)); renderMsgs();
   }
   function switchRoom(id) {
@@ -332,10 +352,9 @@
     renderShell(); listen();
   }
   function addRoom() {
-    const v = prompt('Nhập mã phòng (3–16 chữ cái hoặc số, không dấu).\nBạn bè nhập cùng mã sẽ vào chung một phòng.', '');
-    if (v == null) return;
-    const c = slug(v, 16);
-    if (c.length < 3) { note('Mã phòng cần từ 3 đến 16 chữ cái hoặc số.', true); return; }
+    const ci = $('#eqcCode'), msg = $('#eqcJoinMsg'); if (!ci) return;
+    const c = slug(ci.value, 16);
+    if (c.length < 3) { msg.textContent = 'Mã phòng cần từ 3 đến 16 chữ cái hoặc số.'; msg.className = 'bad'; ci.focus(); return; }
     const id = 'p_' + c, list = myRooms();
     if (!list.includes(id)) { list.push(id); lsSet(K_ROOMS, list.slice(-8)); }
     switchRoom(id);
