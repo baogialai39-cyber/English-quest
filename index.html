@@ -384,7 +384,16 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
 #owl:not(.hidden)~#prompt{bottom:calc(var(--sab) + 190px)}
 @keyframes bobr{0%,100%{transform:none}50%{transform:translateY(-4px)}}
 #prompt{animation-name:bobr}
-.poi:not(.npc){font-size:0;gap:0;padding:3px}.poi:not(.npc)>.ic{display:none}.poi:not(.npc) i{font-size:12px}
+.poi:not(.npc):not(.pn):not(.cbub){font-size:0;gap:0;padding:3px}.poi:not(.npc):not(.pn):not(.cbub)>.ic{display:none}.poi:not(.npc):not(.pn):not(.cbub) i{font-size:12px}
+/* Bạn bè trên đảo: bảng tên + bong bóng chat trên đầu */
+.poi.pn{background:rgba(15,23,42,.55);border:0;color:#fff;font-size:11.5px;font-weight:800;padding:2px 8px;box-shadow:none;border-radius:9px}
+.poi.cbub{background:none;border:0;box-shadow:none;padding:0 0 4px;display:block;white-space:normal;z-index:2}
+.poi.cbub.up{padding-bottom:26px}
+.poi.cbub .b{position:relative;display:block;width:max-content;max-width:min(220px,55vw);background:#fff;color:#111827;border:2px solid rgba(15,23,42,.18);border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;line-height:1.3;text-align:center;word-break:break-word;box-shadow:0 3px 10px rgba(0,0,0,.22);animation:bubIn .18s ease-out}
+.poi.cbub .b:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.poi.cbub.me .b{background:#eff6ff}.poi.cbub.me .b:after{border-top-color:#eff6ff}
+.poi.cbub.bye{opacity:0;transition:opacity .4s}
+@keyframes bubIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 /* Điện thoại / máy tính bảng dọc (bản đồ nhỏ ở góc trên bên phải, cần điều khiển góc dưới bên trái) */
 @media (max-width:899px){
  #owl{top:auto;left:auto;right:8px;bottom:calc(var(--sab) + 10px);width:calc(100vw - 168px);min-width:210px;max-width:420px;padding:8px 10px 8px 8px;gap:6px;border-radius:18px}
@@ -518,7 +527,7 @@ setTimeout(function(){if(!window.__booted){var f=document.getElementById('fatal'
 </script>
 <script>/* Đo chiều cao thanh trên cùng để bản đồ nhỏ không bị che */
 (function(){var t=document.getElementById('top');if(!t||!window.ResizeObserver)return;new ResizeObserver(function(){var h=t.getBoundingClientRect().height;if(h>0)document.documentElement.style.setProperty('--toph',Math.round(h)+'px');}).observe(t);})();</script>
-<script src="chat.js?v=5"></script>
+<script src="chat.js?v=6"></script>
 <script type="module">
 import * as THREE from 'three';
 window.__booted=true;
@@ -1349,7 +1358,7 @@ function addPoi(html,x,y,z,minD,maxD,cls=''){const el=document.createElement('di
 for(let i=1;i<=NST;i++){const s=ST[i];ST[i].poi=addPoi('',s.tx,H(s.tx,s.tz)+(i===9?6:6.5),s.tz,0,75);}
 for(const n of npcs){n.poi=addPoi('',n.x,H(n.x,n.z)+2.6,n.z,0,34,'npc');n.poi.track=n.c.g;}
 const _v=new THREE.Vector3();
-function project(o){if(o.track){o.x=o.track.position.x;o.z=o.track.position.z;o.y=o.track.position.y+2.6;}_v.set(o.x,o.y,o.z);const d=Math.hypot(o.x-cam.look.x,o.z-cam.look.z)*18/Math.max(8,cam.cz||18);_v.project(camera);
+function project(o){if(o.track){o.x=o.track.position.x;o.z=o.track.position.z;o.y=o.track.position.y+(o.dy==null?2.6:o.dy);}_v.set(o.x,o.y,o.z);const d=Math.hypot(o.x-cam.look.x,o.z-cam.look.z)*18/Math.max(8,cam.cz||18);_v.project(camera);
  const vis=!(_v.z>1||d>o.maxD||d<o.minD||Math.abs(_v.x)>1.1||Math.abs(_v.y)>1.1)&&!o.hide;if(vis!==o.vis){o.el.style.display=vis?'':'none';o.vis=vis;}
  if(vis){const sx=(_v.x*0.5+0.5)*innerWidth,sy=(-_v.y*0.5+0.5)*innerHeight;o.el.style.transform=`translate(${sx|0}px,${sy|0}px) translate(-50%,-100%)`;}}
 
@@ -1876,6 +1885,7 @@ function drawMini(){const x=miniCtx;x.clearRect(0,0,320,320);x.drawImage(miniBg,
   x.fillStyle=d?'#16a34a':u?s.color:'#94a3b8';x.strokeStyle=i===n?'#fbbf24':'#fff';x.lineWidth=i===n?5:2.5;x.beginPath();x.arc(X,Y,i===n?13:10,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font='bold 13px system-ui';x.textAlign='center';x.fillText(i,X,Y+5);}
  if(Q5.on)for(const nn of npcs){const f=Object.values(Q5.found).includes(nn.name);x.fillStyle=f?'#16a34a':'#f97316';x.beginPath();x.arc(TM(nn.c.g.position.x),TM(nn.c.g.position.z),5,0,7);x.fill();}
  x.fillStyle='#fbbf24';for(const c of coins)if(!c.taken){x.beginPath();x.arc(TM(c.x),TM(c.z),2.4,0,7);x.fill();}
+ if(window.Peers)Peers.mini(x,TM);
  const p=player.g.position;x.save();x.translate(TM(p.x),TM(p.z));x.rotate(Math.PI-pFacing);x.fillStyle='#1e63d6';x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.moveTo(0,-12);x.lineTo(9,9);x.lineTo(0,4);x.lineTo(-9,9);x.closePath();x.fill();x.stroke();x.restore();}
 $('#mini').onclick=()=>{const n=nextSt();if(n)Owl.say([`Bản đồ kho báu: đường nét đứt màu đỏ nối các trạm. Chấm viền vàng là trạm em cần tới tiếp theo – <strong>Trạm ${n}</strong>. Dấu X tím là lâu đài Boss!`],{btns:[{t:'Đưa mình tới Trạm '+n,pri:true,fn:()=>{Owl.hide();teleportTo(n);}},{t:'Đã hiểu'}]});};
 
@@ -1946,7 +1956,7 @@ function loop(now){
     else{const u=unlocked(nearSt);pr.classList.toggle('lock',!u);$('#pIcon').innerHTML=I(u?ST[nearSt].ic:'lock');$('#pText').textContent=u?(isTouch?`Vào Trạm ${nearSt}`:`Vào Trạm ${nearSt} (E)`):`Trạm ${nearSt} chưa mở`;$('#pSub').textContent=ST[nearSt].name;}}}
   else pr.classList.add('hidden');
   Owl.tick(dt);minT+=dt;if(minT>=60){minT=0;const d=today();PR.mins[d]=(PR.mins[d]||0)+1;questTick('mins');save();}}
- updateNPCs(dt);updateWorld(dt);
+ updateNPCs(dt);updateWorld(dt);if(window.Peers)Peers.tick(dt);
  if(panel&&panel.update)panel.update(dt);
  updateCamera(dt);
  for(const q of POIS)project(q);
@@ -2201,10 +2211,38 @@ $('#tNote').onclick=()=>notebook();$('#tBadge').onclick=badgesPanel;$('#tRank').
 // ---- Trò chuyện nhiều phòng (code riêng trong chat.js) ----
 window.__eqToast=(t,k)=>toast(t,k);
 if(!(window.EQChat&&EQChat.enabled))$('#tChat').classList.add('hidden'); // chỉ hiện khi đã kết nối Firebase (chat.js)
-else EQChat.watch(()=>PR?{name:PR.name,cls:PR.cls,shirt:PR.shirt}:null,n=>{const d=$('#tChat .dot');d.textContent='';d.style.display=n?'grid':'none';});
-$('#tChat').onclick=()=>openPanel({kind:'modal',html:()=>`${head(0,'💬 Trò chuyện','Nói chuyện với bạn bè trên Đảo Sở Thích · Hãy lịch sự nhé!')}<div id="chatRoot"></div>`,
+else EQChat.watch(()=>PR?{name:PR.name,cls:PR.cls,shirt:PR.shirt}:null,n=>{chatDots.rooms=n;chatDot();});
+function chatPanel(){openPanel({kind:'modal',html:()=>`${head(0,'💬 Trò chuyện','Nói chuyện với bạn bè trên Đảo Sở Thích · Hãy lịch sự nhé!')}<div id="chatRoot"></div>`,
  bind:b=>{const el=b.querySelector('#chatRoot');if(window.EQChat)EQChat.mount(el,{name:PR.name,cls:PR.cls,shirt:PR.shirt});else el.innerHTML='<div class="note warn">Chưa tải được phần trò chuyện. Hãy kiểm tra mạng rồi mở lại.</div>';},
- close:()=>{if(window.EQChat)EQChat.unmount();}});$('#tHelp').onclick=helpPanel;
+ close:()=>{if(window.EQChat){EQChat.unmount();EQChat.world.refresh();}}});}
+// Nút 💬: ẩn/hiện khung chat nhỏ ở góc (kiểu Roblox). Đổi phòng, báo cáo… ở nút tên phòng trên khung chat.
+$('#tChat').onclick=()=>{if(!(window.EQChat&&EQChat.enabled))return chatPanel();if(!EQChat.world.isOpen()){EQChat.world.toggle(true);EQChat.world.focus();}else EQChat.world.toggle(false);};
+/* ---------- Bạn bè cùng phòng trên đảo + bong bóng chat trên đầu ---------- */
+const Peers={m:new Map(),bub:new Map(),
+ set(uid,d){let p=this.m.get(uid);
+  if(!d){if(p){scene.remove(p.c.g);this.unpoi(p.poi);this.m.delete(uid);}this.unbub(uid);return;}
+  if(!p){const c=makeChibi({shirt:d.s,pants:'#1e3a8a',pack:'#fbbf24',hair:'#3b2416',hat:d.h});c.g.position.set(d.x,H(d.x,d.z),d.z);c.g.rotation.y=d.r;
+   const poi=addPoi('',d.x,0,d.z,0,46,'pn');poi.track=c.g;poi.dy=2.45;p={c,poi,tx:d.x,tz:d.z,tr:d.r};this.m.set(uid,p);}
+  p.tx=d.x;p.tz=d.z;p.tr=d.r;if(p.n!==d.n){p.n=d.n;p.poi.el.textContent=d.n;}
+  if(p.s!==d.s){p.s=d.s;p.c.shirtM.color.set(d.s);}if(p.h!==d.h&&p.c.hatM){p.h=d.h;p.c.hatM.color.set(d.h);}},
+ unpoi(o){o.el.remove();const i=POIS.indexOf(o);if(i>=0)POIS.splice(i,1);},
+ unbub(uid){const b=this.bub.get(uid);if(b){clearTimeout(b.t);this.unpoi(b.poi);this.bub.delete(uid);}},
+ say(m){const g=m.mine?player.g:(this.m.get(m.u)||{}).c?.g;if(!g)return;this.unbub(m.u);
+  const poi=addPoi('',g.position.x,0,g.position.z,0,48,'cbub'+(m.mine?' me':' up'));poi.track=g;poi.dy=m.mine?2.2:2.45;
+  const b=document.createElement('span');b.className='b';b.textContent=m.t;poi.el.appendChild(b);project(poi);
+  const ms=Math.min(10000,4000+m.t.length*70);const o={poi,t:setTimeout(()=>{poi.el.classList.add('bye');o.t=setTimeout(()=>this.unbub(m.u),450);},ms)};this.bub.set(m.u,o);},
+ tick(dt){const k=Math.min(1,dt*5);for(const p of this.m.values()){const g=p.c.g;const dx=p.tx-g.position.x,dz=p.tz-g.position.z,d=Math.hypot(dx,dz);
+   if(d>14){g.position.x=p.tx;g.position.z=p.tz;}else{g.position.x+=dx*k;g.position.z+=dz*k;}
+   const sp=d>0.08?Math.min(9,d*5):0;const face=sp>0.6?Math.atan2(dx,dz):p.tr;g.rotation.y+=angDiff(face/DEG,g.rotation.y/DEG)*DEG*Math.min(1,dt*8);
+   g.position.y=lerp(g.position.y,H(g.position.x,g.position.z),Math.min(1,dt*10));animChibi(p.c,sp,dt);}},
+ mini(x,TM){x.fillStyle='#ec4899';x.strokeStyle='#fff';x.lineWidth=2;for(const p of this.m.values()){x.beginPath();x.arc(TM(p.c.g.position.x),TM(p.c.g.position.z),5,0,7);x.fill();x.stroke();}}};
+window.Peers=Peers;
+const chatDots={rooms:0,world:0};const chatDot=()=>{const d=$('#tChat .dot');if(!d)return;const n=chatDots.rooms||chatDots.world;d.textContent='';d.style.display=n?'grid':'none';};
+function startWorld(){if(!(window.EQChat&&EQChat.enabled&&EQChat.world))return;
+ EQChat.world.start(()=>{if(!started||!PR)return null;const E=eqOf(),sh=shopIt(E.shirt),h=shopIt(E.hat)||shopIt('hat_straw'),p=player.g.position;return {name:PR.name,cls:PR.cls,shirt:sh&&sh.c?sh.c:PR.shirt,hat:h.crown?'#fbbf24':h.c,x:p.x,z:p.z,r:pFacing};},
+  {peer:(u,d)=>Peers.set(u,d),msg:m=>Peers.say(m),panel:()=>chatPanel(),dot:n=>{chatDots.world=n;chatDot();}});}
+let dockOn=null;setInterval(()=>{const v=started&&!panel&&$('#start').classList.contains('hidden');if(v!==dockOn&&window.EQChat&&EQChat.world){dockOn=v;EQChat.world.show(v);}},250);
+$('#tHelp').onclick=helpPanel;
 $('#tSound').onclick=()=>{Snd.init();soundPanel();};
 $('#tHome').onclick=()=>{if(panel)closePanel(true);save();started=false;Q5.on=false;questCard();for(const id of ['#top','#mini','#owl','#owlMini','#keyhint','#prompt'])$(id).classList.add('hidden');renderProfiles();$('#start').classList.remove('hidden');};
 
@@ -2226,7 +2264,7 @@ $('#startBtn').onclick=()=>{Snd.init();if(creating){const nm=($('#nameIn').value
  else{PR=fixProfile(DB.profiles[selId]);DB.cur=PR.id;}
  save();touchStreak();if(PR.streak.n>=3)giveBadge('streak3');player.shirtM.color.set(PR.shirt);applyLook();daily();renderQuestBtn();if(PR.online)Cloud.push();Snd.click();
  $('#start').classList.add('hidden');for(const id of ['#top','#mini'])$(id).classList.remove('hidden');if(!isTouch)$('#keyhint').classList.remove('hidden');
- started=true;L2.seen=new Set();Object.assign(Q5,{on:false,targets:[],found:{},sortC:0},PR.st[5].done?{}:(PR.q5||{}));renderSteps();renderNpcs();questCard();for(const c of coins){c.taken=false;c.m.visible=true;}canvas.focus({preventScroll:true});
+ started=true;startWorld();L2.seen=new Set();Object.assign(Q5,{on:false,targets:[],found:{},sortC:0},PR.st[5].done?{}:(PR.q5||{}));renderSteps();renderNpcs();questCard();for(const c of coins){c.taken=false;c.m.visible=true;}canvas.focus({preventScroll:true});
  const n=nextSt();
  if(n>1||n===0){const k=n||9;teleportTo(k);setTimeout(()=>Owl.say([`Chào mừng <strong>${esc(PR.name)}</strong> quay lại! ${n?`Mình đưa em tới <strong>Trạm ${n} – ${ST[n].name}</strong> rồi đó.`:'Em đã hoàn thành cả 9 trạm! Có thể chơi lại bất kỳ trạm nào để lấy thêm sao.'}`]),500);}
  else{player.g.position.set(SPAWN.x,H(SPAWN.x,SPAWN.z),SPAWN.z);pFacing=Math.PI;

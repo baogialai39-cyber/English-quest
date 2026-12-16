@@ -81,8 +81,14 @@
     if (q) for (const k in q) u.searchParams.set(k, q[k]);
     return u.toString();
   }
-  let AUTH = lsGet(K_AUTH, null);
-  async function signIn(force) {
+  let AUTH = lsGet(K_AUTH, null), signing = null;
+  // Gộp các lần gọi cùng lúc để không tạo ra 2 tài khoản ẩn danh cho 1 máy
+  function signIn(force) {
+    if (!force && AUTH && AUTH.exp > Date.now() + 120000) return Promise.resolve(AUTH);
+    if (!signing) signing = signIn0(force).finally(() => { signing = null; });
+    return signing;
+  }
+  async function signIn0(force) {
     if (!force && AUTH && AUTH.exp > Date.now() + 120000) return AUTH;
     if (AUTH && AUTH.refresh) {
       try {
@@ -253,6 +259,7 @@
     if (lk && isMod && locked) lk.textContent = '🔒 Chat đang khoá với học sinh (máy quản lý vẫn gửi được).';
     if (inp) { inp.disabled = off; inp.placeholder = off ? 'Trò chuyện đang tạm khoá' : 'Nhập tin nhắn… (Enter để gửi)'; }
     if (b) b.disabled = off;
+    dockLock();
   }
   async function showInfo() {
     const box = $('.eqc-list'); if (!box) return;
@@ -428,30 +435,41 @@
     if (r.status === 401 && !retry) { await signIn(true); return write(method, path, body, true); }
     return r;
   }
-  async function send() {
-    const inp = $('#eqcIn'); if (!inp) return;
-    const raw = inp.value; const t = clean(raw);
-    if (!t) return;
+  // Gửi một tin vào phòng rm. Trả về true nếu đã gửi. Dùng chung cho khung lớn và khung chat ở góc.
+  async function sendText(raw, rm) {
+    const t = clean(raw);
+    if (!t) return false;
     BAD_RE.lastIndex = 0;
-    if (BAD_RE.test(raw.replace(/\s+/g, ' '))) { BAD_RE.lastIndex = 0; note('Tin nhắn có từ ngữ không phù hợp nên không gửi được. Em sửa lại cho lịch sự nhé!', true); inp.focus(); return; }
+    if (BAD_RE.test(String(raw).replace(/\s+/g, ' '))) { BAD_RE.lastIndex = 0; note('Tin nhắn có từ ngữ không phù hợp nên không gửi được. Em sửa lại cho lịch sự nhé!', true); return false; }
     BAD_RE.lastIndex = 0;
-    if (!ON) { note('Phòng trò chuyện chưa được bật.', true); return; }
-    if (locked && !isMod) { note('Thầy cô đang tạm khoá trò chuyện.', true); return; }
+    if (!ON) { note('Phòng trò chuyện chưa được bật.', true); return false; }
+    if (locked && !isMod) { note('Thầy cô đang tạm khoá trò chuyện.', true); return false; }
     const wait = COOLDOWN - (Date.now() - Math.max(lastSend, lsGet(K_LAST, 0)));
-    if (wait > 0) { note('Gửi chậm lại một chút nhé (' + Math.ceil(wait / 1000) + ' giây).', true); return; }
-    if (!t.replace(/[*\s]/g, '')) { note('Tin nhắn có từ không phù hợp nên không gửi được.', true); return; }
+    if (wait > 0) { note('Gửi chậm lại một chút nhé (' + Math.ceil(wait / 1000) + ' giây).', true); return false; }
+    if (!t.replace(/[*\s]/g, '')) { note('Tin nhắn có từ không phù hợp nên không gửi được.', true); return false; }
     lastSend = Date.now(); lsSet(K_LAST, lastSend);
-    const btn = $('#eqcSend'); if (btn) btn.disabled = true;
+    const who = me || (W.getSelf && W.getSelf()) || {};
     try {
       const a = await signIn(); const id = pushId();
-      const msg = { u: a.uid, n: shortName(me.name).slice(0, 24), c: String(me.cls || '').trim().slice(0, 12), t, s: /^#[0-9a-fA-F]{6}$/.test(me.shirt || '') ? me.shirt : '#1e63d6', ts: { '.sv': 'timestamp' } };
-      const body = {}; body['rooms/' + room + '/msgs/' + id] = msg; body['last/' + a.uid] = { '.sv': 'timestamp' };
-      const r = await write('PATCH', '', body);
-      if (r.ok) { inp.value = ''; if (t !== raw.replace(/\s+/g, ' ').trim()) note('Số điện thoại, email hoặc link đã được ẩn để giữ an toàn cho em.'); }
-      else if (r.status === 403 || r.status === 401) note('Chưa gửi được – đợi vài giây rồi thử lại nhé.', true);
+      const msg = { u: a.uid, n: shortName(who.name).slice(0, 24), c: String(who.cls || '').trim().slice(0, 12), t, s: /^#[0-9a-fA-F]{6}$/.test(who.shirt || '') ? who.shirt : '#1e63d6', ts: { '.sv': 'timestamp' } };
+      const body = {}; body['rooms/' + rm + '/msgs/' + id] = msg; body['last/' + a.uid] = { '.sv': 'timestamp' };
+      // Đang đứng trên đảo trong phòng này → gắn tin vào nhân vật để hiện bong bóng trên đầu
+      const withPres = W.ready && W.room === rm;
+      if (withPres) body['pres/' + rm + '/' + a.uid + '/m'] = { k: id, t };
+      let r = await write('PATCH', '', body);
+      if (!r.ok && withPres && r.status === 403) { delete body['pres/' + rm + '/' + a.uid + '/m']; body['last/' + a.uid] = { '.sv': 'timestamp' }; await new Promise((ok) => setTimeout(ok, 2600)); r = await write('PATCH', '', body); }
+      if (r.ok) { if (rm === W.room && W.getSelf) gotMsg({ k: id, u: a.uid, n: msg.n, s: msg.s, t, mine: true }); if (t !== String(raw).replace(/\s+/g, ' ').trim()) note('Số điện thoại, email hoặc link đã được ẩn để giữ an toàn cho em.'); return true; }
+      if (r.status === 403 || r.status === 401) note('Chưa gửi được – đợi vài giây rồi thử lại nhé.', true);
       else note('Chưa gửi được (lỗi ' + r.status + ').', true);
     } catch (e) { note('Mất mạng – chưa gửi được tin nhắn.', true); }
-    if (btn) btn.disabled = false;
+    return false;
+  }
+  async function send() {
+    const inp = $('#eqcIn'); if (!inp || !inp.value.trim()) return;
+    const btn = $('#eqcSend'); if (btn) btn.disabled = true;
+    const ok = await sendText(inp.value, room);
+    if (ok && inp) inp.value = '';
+    if (btn) btn.disabled = locked && !isMod;
     if (inp && root && root.isConnected) inp.focus();
   }
   // Bấm lần 1: nút đổi thành "Chắc chưa?"; bấm lần 2 (trong 3 giây) mới thực hiện
@@ -471,8 +489,8 @@
   }
   function switchRoom(id) {
     if (!allRooms().some((r) => r.id === id)) return;
-    room = id; panelInfo = false; try { sessionStorage.setItem('eq_chat_room', id); } catch (e) {}
-    renderShell(); listen();
+    room = id; panelInfo = false;
+    renderShell(); listen(); wSetRoom(id);
   }
   function addRoom() {
     const ci = $('#eqcCode'), msg = $('#eqcJoinMsg'); if (!ci) return;
@@ -483,25 +501,330 @@
     switchRoom(id);
   }
 
+  // =====================================================================
+  //  THẾ GIỚI: thấy các bạn cùng phòng đi lại trên đảo + khung chat ở góc,
+  //  tin nhắn hiện thành bong bóng trên đầu nhân vật (kiểu Roblox).
+  //  Mỗi máy chỉ mở 1 luồng (pres/<phòng>) để tiết kiệm kết nối của gói miễn phí.
+  // =====================================================================
+  const K_WROOM = 'eq_world_room_v1', K_DOCK = 'eq_dock_v1';
+  const PEER_TTL = 55000, BEAT = 20000, MOVE_GAP = 1200, LOG_MAX = 40, MAX_PEERS = 30;
+  const W = { room: lsGet(K_WROOM, 'sanh'), es: null, gen: 0, tree: {}, seen: {}, getSelf: null, hooks: {}, last: null, lastW: 0, off: 0,
+    ready: false, log: [], dock: null, open: lsGet(K_DOCK, 1) !== 0, show: false, unseen: 0, tickT: null, lockT: null, retryT: null, idleT: null, writing: false };
+  const H6 = /^#[0-9a-fA-F]{6}$/;
+  const keyTime = (k) => { let t = 0; for (let i = 0; i < 8; i++) t = t * 64 + PCH.indexOf(k.charAt(i)); return t; };
+  const sNow = () => Date.now() + W.off;
+  const nRooms = () => allRooms();
+
+  function selfData() {
+    const s = W.getSelf && W.getSelf(); if (!s) return null;
+    me = Object.assign(me || {}, { name: s.name, cls: s.cls, shirt: s.shirt });
+    const r = ((+s.r || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return {
+      n: clean(shortName(s.name)).slice(0, 24) || 'Bạn nhỏ', c: String(s.cls || '').trim().slice(0, 12),
+      s: H6.test(s.shirt || '') ? s.shirt : '#1e63d6', h: H6.test(s.hat || '') ? s.hat : '#d6a85c',
+      x: Math.round(Math.max(-79, Math.min(79, +s.x || 0)) * 10) / 10, z: Math.round(Math.max(-79, Math.min(79, +s.z || 0)) * 10) / 10,
+      r: Math.round(Math.min(6.99, r) * 100) / 100
+    };
+  }
+  const presPath = (rm) => 'pres/' + rm + '/' + (AUTH && AUTH.uid);
+
+  function peerOut(uid, d) { try { W.hooks.peer && W.hooks.peer(uid, d); } catch (e) {} }
+  function msgOut(m) { try { W.hooks.msg && W.hooks.msg(m); } catch (e) {} }
+  function count() { return Object.keys(W.seen).length + (W.ready ? 1 : 0); }
+
+  // Áp thay đổi vào cây pres rồi báo cho game biết ai mới vào / đi tới đâu / vừa nói gì
+  function wApply(path, data, initial) {
+    const p = path.split('/').filter(Boolean);
+    const touched = new Set();
+    if (!p.length) { const old = W.tree; W.tree = data && typeof data === 'object' ? data : {}; for (const u in old) touched.add(u); for (const u in W.tree) touched.add(u); }
+    else {
+      touched.add(p[0]);
+      let o = W.tree;
+      for (let i = 0; i < p.length - 1; i++) { if (!o[p[i]] || typeof o[p[i]] !== 'object') { if (data === null) { o = null; break; } o[p[i]] = {}; } o = o[p[i]]; }
+      if (o) { const l = p[p.length - 1]; if (data === null) delete o[l]; else o[l] = data; }
+    }
+    const now = Date.now(), stale = [];
+    for (const u of touched) {
+      const d = W.tree[u];
+      const mine = AUTH && u === AUTH.uid;
+      if (!d || typeof d !== 'object' || typeof d.x !== 'number') { if (!mine && W.seen[u]) { delete W.seen[u]; peerOut(u, null); } continue; }
+      // Tin nhắn mới gắn trên nhân vật → bong bóng
+      const m = d.m;
+      if (m && typeof m.k === 'string' && typeof m.t === 'string') {
+        const prevK = (W.seen[u] && W.seen[u].k) || (mine && W.myK) || '';
+        const fresh = !initial && m.k !== prevK && Math.abs(sNow() - keyTime(m.k)) < 60000;
+        if (mine) W.myK = m.k; else if (W.seen[u]) W.seen[u].k = m.k;
+        if (fresh && !muted().includes(u)) gotMsg({ k: m.k, u, n: d.n, s: d.s, t: m.t, mine });
+      }
+      if (mine) continue;
+      if (initial && typeof d.ts === 'number' && sNow() - d.ts > PEER_TTL) { if (sNow() - d.ts > 600000) stale.push(u); continue; }
+      if (!W.seen[u]) { if (Object.keys(W.seen).length >= MAX_PEERS) continue; W.seen[u] = { k: m && m.k, at: now }; }
+      W.seen[u].at = now;
+      peerOut(u, { n: clean(String(d.n || 'Bạn nhỏ')).slice(0, 24), c: String(d.c || '').slice(0, 12), s: H6.test(d.s || '') ? d.s : '#1e63d6', h: H6.test(d.h || '') ? d.h : '#d6a85c', x: d.x, z: +d.z || 0, r: +d.r || 0 });
+    }
+    // Dọn chỗ của người đã rời đi lâu (quá 10 phút) – Rules cho phép bất kỳ ai xoá
+    if (stale.length) { const b = {}; stale.slice(0, 20).forEach((u) => (b[u] = null)); write('PATCH', 'pres/' + W.room, b).catch(() => {}); }
+    dockCount();
+  }
+
+  function gotMsg(m) {
+    if (W.log.some((x) => x.k === m.k)) return;
+    W.log.push(m); W.log.sort((a, b) => (a.k < b.k ? -1 : 1)); if (W.log.length > LOG_MAX) W.log.splice(0, W.log.length - LOG_MAX);
+    msgOut(m);
+    if (!m.mine && (!W.open || !W.show)) { W.unseen++; fireDot(); }
+    markSeen(W.room, m.k);
+    dockList(true);
+  }
+  function fireDot() { try { W.hooks.dot && W.hooks.dot(W.unseen); } catch (e) {} }
+
+  function wClose() { W.gen++; if (W.es) { try { W.es.close(); } catch (e) {} W.es = null; } clearTimeout(W.retryT); W.retryT = null; W.connecting = 0; }
+  // Dự phòng khi Firebase chưa có luật "pres" (chưa Publish Rules mới): vẫn nhận tin nhắn trực tiếp cho khung chat ở góc
+  function wFallback(my, token) {
+    if (my !== W.gen) return;
+    W.fb = true;
+    const src = new EventSource(dbUrl('rooms/' + W.room + '/msgs', { orderBy: '"$key"', limitToLast: 1, auth: token }));
+    W.es = src; let first = true;
+    const on = (e) => {
+      if (my !== W.gen) return;
+      let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (!d || typeof d.path !== 'string') return;
+      if (first) { first = false; return; }
+      const k = d.path.replace(/^\//, ''), m = d.data;
+      if (!/^[-0-9A-Za-z_]{20}$/.test(k) || !m || typeof m.t !== 'string' || muted().includes(m.u)) return;
+      gotMsg({ k, u: m.u, n: m.n, s: m.s, t: m.t, mine: AUTH && m.u === AUTH.uid });
+    };
+    src.addEventListener('put', on);
+    src.addEventListener('cancel', () => { if (my === W.gen) { src.close(); W.es = null; W.retryT = setTimeout(wConnect, 120000); } });
+    src.onerror = () => { if (my === W.gen && src.readyState === 2) { W.es = null; W.retryT = setTimeout(wConnect, 8000); } };
+  }
+  function wLeave(rm, beacon) {
+    if (!W.ready || !AUTH) return; W.ready = false;
+    const u = dbUrl(presPath(rm), { auth: AUTH.token });
+    try { fetch(u, { method: 'DELETE', keepalive: !!beacon }).catch(() => {}); } catch (e) {}
+  }
+  async function wConnect() {
+    wClose(); const my = W.gen;
+    if (!ON || !W.getSelf || document.hidden) return;
+    W.connecting = my;
+    for (const u in W.seen) peerOut(u, null);
+    W.seen = {}; W.tree = {}; W.ready = false; W.last = null; dockCount();
+    let a; try { a = await signIn(); } catch (e) { if (my === W.gen) { W.connecting = 0; W.retryT = setTimeout(wConnect, 8000); } return; }
+    if (my !== W.gen) return;
+    if (!allRooms().some((r) => r.id === W.room)) W.room = 'sanh';
+    dockHead();
+    // 1) Ghi nhân vật của mình vào phòng (lấy luôn giờ máy chủ để so thời gian)
+    const sd = selfData();
+    if (sd) {
+      try {
+        const t0 = Date.now();
+        const r = await write('PUT', presPath(W.room), Object.assign({}, sd, { ts: { '.sv': 'timestamp' } }));
+        if (r.ok) { const j = await r.json().catch(() => null); if (j && typeof j.ts === 'number') W.off = j.ts - Math.round((t0 + Date.now()) / 2); W.ready = true; W.last = sd; W.lastW = Date.now(); }
+      } catch (e) {}
+    }
+    if (my !== W.gen) return;
+    // 2) Tải ~20 tin gần nhất cho khung chat ở góc
+    try {
+      const r = await fetch(dbUrl('rooms/' + W.room + '/msgs', { orderBy: '"$key"', limitToLast: 20, auth: a.token }));
+      const d = r.ok ? await r.json() : null; const mu = muted();
+      if (my !== W.gen) return;
+      W.log = [];
+      if (d && typeof d === 'object') for (const k of Object.keys(d).sort()) { const m = d[k]; if (!m || typeof m.t !== 'string' || mu.includes(m.u)) continue; if (m.r && typeof m.r === 'object' && Object.keys(m.r).length >= HIDE_AT) continue; W.log.push({ k, u: m.u, n: m.n, s: m.s, t: m.t, mine: m.u === a.uid, old: 1 }); }
+      if (W.log.length) markSeen(W.room, W.log[W.log.length - 1].k);
+      dockList();
+    } catch (e) {}
+    if (my !== W.gen) return;
+    W.connecting = 0;
+    // 3) Một luồng duy nhất: vị trí + tin nhắn mới của mọi người trong phòng
+    const src = new EventSource(dbUrl('pres/' + W.room, { auth: a.token }));
+    W.es = src; let first = true;
+    const on = (e, patch) => {
+      if (my !== W.gen) return;
+      let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (!d || typeof d.path !== 'string') return;
+      const init = first && d.path === '/'; first = false;
+      if (patch && d.data && typeof d.data === 'object') { for (const k in d.data) wApply(d.path.replace(/\/$/, '') + '/' + k, d.data[k], false); }
+      else wApply(d.path, d.data, init);
+    };
+    src.addEventListener('put', (e) => on(e, false));
+    src.addEventListener('patch', (e) => on(e, true));
+    src.addEventListener('auth_revoked', async () => { if (my !== W.gen) return; try { await signIn(true); } catch (e) {} if (my === W.gen) wConnect(); });
+    src.addEventListener('cancel', () => { if (my !== W.gen) return; src.close(); W.es = null; wFallback(my, a.token); });
+    src.onerror = () => { if (my !== W.gen) return; if (src.readyState === 2) W.retryT = setTimeout(async () => { if (my !== W.gen) return; try { await signIn(true); } catch (e) {} if (my === W.gen) wConnect(); }, 5000); };
+  }
+  // Gửi vị trí: khi đi thì tối đa ~1 lần/1,2 giây, đứng yên thì 20 giây/lần để báo "vẫn ở đây"
+  async function wTick() {
+    if (!W.getSelf || document.hidden || W.writing) return;
+    const now = Date.now();
+    for (const u in W.seen) if (now - W.seen[u].at > PEER_TTL) { delete W.seen[u]; peerOut(u, null); dockCount(); }
+    const sd = selfData(); if (!sd) return;
+    if (!W.ready) { if (!W.es && !W.connecting && !W.retryT) wConnect(); return; }
+    const L = W.last || {};
+    const moved = Math.hypot(sd.x - (L.x || 0), sd.z - (L.z || 0)) > 0.25 || Math.abs(sd.r - (L.r || 0)) > 0.35;
+    const look = sd.n !== L.n || sd.s !== L.s || sd.h !== L.h || sd.c !== L.c;
+    if (!(look || (moved && now - W.lastW > MOVE_GAP) || now - W.lastW > BEAT)) return;
+    const body = { x: sd.x, z: sd.z, r: sd.r, ts: { '.sv': 'timestamp' } };
+    if (look) Object.assign(body, { n: sd.n, c: sd.c, s: sd.s, h: sd.h });
+    W.writing = true; W.lastW = now;
+    try { const r = await write('PATCH', presPath(W.room), body); if (r.ok) W.last = sd; else if (r.status === 403 || r.status === 400) { W.ready = false; wConnect(); } } catch (e) {}
+    W.writing = false;
+  }
+  function wSetRoom(id) {
+    if (!W.getSelf || id === W.room) { W.room = id; lsSet(K_WROOM, id); return; }
+    wLeave(W.room); W.room = id; lsSet(K_WROOM, id); W.log = []; dockList(); wConnect();
+  }
+  async function pollLock() {
+    if (document.hidden || !AUTH || lockEs) return;
+    try { const r = await fetch(dbUrl('cfg/lock', { auth: AUTH.token })); if (r.ok) { const v = (await r.json()) === true; if (v !== locked) { locked = v; renderMod(); dockLock(); } } } catch (e) {}
+  }
+
+  // ---------------- Khung chat nhỏ ở góc ----------------
+  const DCSS = `
+.eqw{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(var(--toph,70px) + 46px);z-index:7;width:340px;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-size:13.5px}
+.eqw.off{display:none}
+.eqw>*{pointer-events:auto}
+.eqw-hd{display:flex;gap:5px;align-items:center}
+.eqw-hd button,.eqw-n{border:0;border-radius:10px;background:rgba(15,23,42,.62);color:#fff;font:inherit;font-weight:800;font-size:12.5px;padding:5px 9px;white-space:nowrap}
+.eqw-rm{max-width:210px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.eqw-n{background:rgba(15,23,42,.4)}
+.eqw-x{margin-left:auto;padding:5px 10px!important;cursor:pointer}
+.eqw-list{background:rgba(15,23,42,.45);border-radius:12px;padding:6px 10px;max-height:150px;overflow-y:auto;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);line-height:1.38;display:flex;flex-direction:column;gap:2px;transition:opacity .4s;user-select:text;-webkit-user-select:text;scrollbar-width:thin;overscroll-behavior:contain;word-break:break-word}
+.eqw-list:empty{display:none}
+.eqw-list b{font-weight:900}
+.eqw-list .old{opacity:.7}
+.eqw-list .tip{opacity:.8;font-style:italic;font-size:12px}
+.eqw.idle .eqw-list{opacity:.5}
+.eqw-q{display:none;gap:5px;overflow-x:auto;scrollbar-width:none}
+.eqw-q::-webkit-scrollbar{display:none}
+.eqw.typing .eqw-q{display:flex}
+.eqw-q button{flex:none;border:0;background:rgba(239,246,255,.95);color:#1e40af;border-radius:20px;padding:5px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.eqw-in{display:flex;gap:5px;margin:0}
+.eqw-in input{flex:1;min-width:0;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.88);padding:7px 11px;font:inherit;font-size:16px;color:#111827;user-select:text;-webkit-user-select:text}
+.eqw-in input:focus{outline:none;border-color:#1e63d6;background:#fff}
+.eqw-in input:disabled{background:rgba(255,255,255,.6)}
+.eqw-in button{flex:none;width:40px;border:0;border-radius:12px;background:#1e63d6;color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+.eqw-in button:disabled{opacity:.5}
+body.panel-open .eqw{display:none}
+@media (max-width:899px) and (orientation:portrait){
+ .eqw{left:8px;top:calc(var(--toph,138px) + 6px);width:calc(100vw - 124px);font-size:12px;gap:3px}
+ .eqw-list{max-height:52px;padding:3px 8px;line-height:1.3;background:rgba(15,23,42,.38)}
+ .eqw.typing .eqw-list{max-height:110px}
+ .eqw-hd button,.eqw-n{font-size:11px;padding:3px 7px}
+ .eqw-rm{max-width:calc(100vw - 230px)}
+ .eqw-in input{padding:5px 9px}
+ .eqw-in button{width:36px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .eqw{top:calc(var(--toph,40px) + 6px);width:min(300px,40vw);font-size:12px;gap:3px}
+ .eqw-list{max-height:64px;padding:4px 8px}
+ .eqw-hd button,.eqw-n{font-size:11px;padding:3px 7px}
+ .eqw-in input{padding:4px 8px}
+}`;
+  function dockBuild() {
+    if (W.dock) return;
+    injectCss();
+    if (!document.getElementById('eqwCss')) { const st = document.createElement('style'); st.id = 'eqwCss'; st.textContent = DCSS; document.head.appendChild(st); }
+    const d = document.createElement('div'); d.className = 'eqw off'; d.id = 'eqw';
+    d.innerHTML = `<div class="eqw-hd"><button class="eqw-rm" title="Đổi phòng, báo cáo tin xấu…"></button><span class="eqw-n" title="Số bạn đang ở phòng này">👥 1</span><button class="eqw-x" title="Ẩn khung chat (bấm 💬 để mở lại)">–</button></div>
+ <div class="eqw-list" aria-live="polite"></div>
+ <div class="eqw-q">${QUICK.map((q) => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <form class="eqw-in"><input maxlength="${MAX_LEN}" autocomplete="off" enterkeyhint="send" aria-label="Tin nhắn"><button type="submit" title="Gửi">➤</button></form>`;
+    document.body.appendChild(d); W.dock = d;
+    const inp = d.querySelector('input'), form = d.querySelector('form');
+    d.querySelector('.eqw-rm').onclick = () => { try { W.hooks.panel && W.hooks.panel(); } catch (e) {} };
+    d.querySelector('.eqw-x').onclick = () => toggleDock(false);
+    let blurT = null;
+    inp.onfocus = () => { clearTimeout(blurT); d.classList.add('typing'); wake(); };
+    inp.onblur = () => { blurT = setTimeout(() => d.classList.remove('typing'), 180); };
+    inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); inp.blur(); } };
+    inp.onkeyup = (e) => e.stopPropagation();
+    d.querySelectorAll('[data-q]').forEach((b) => { b.onpointerdown = (e) => e.preventDefault(); b.onclick = () => { inp.value = b.dataset.q; inp.focus(); }; });
+    form.onsubmit = async (e) => {
+      e.preventDefault(); if (!inp.value.trim()) { inp.blur(); return; }
+      const btn = form.querySelector('button'); btn.disabled = true;
+      const ok = await sendText(inp.value, W.room);
+      btn.disabled = locked && !isMod;
+      if (ok) { inp.value = ''; inp.blur(); } else inp.focus();
+    };
+    d.querySelector('.eqw-list').addEventListener('pointerdown', wake);
+    // Phím "/" để gõ nhanh (giống Roblox)
+    addEventListener('keydown', (e) => {
+      if (e.key !== '/' || !W.show || !W.open || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+      e.preventDefault(); inp.focus();
+    });
+    dockHead(); dockLock(); dockList();
+  }
+  function wake() { if (!W.dock) return; W.dock.classList.remove('idle'); clearTimeout(W.idleT); W.idleT = setTimeout(() => { if (W.dock && !W.dock.classList.contains('typing')) W.dock.classList.add('idle'); }, 15000); }
+  function dockHead() { if (!W.dock) return; const R = roomOf(W.room); W.dock.querySelector('.eqw-rm').textContent = R.e + ' ' + R.n + ' ▾'; }
+  function dockCount() { if (W.dock) W.dock.querySelector('.eqw-n').textContent = '👥 ' + Math.max(1, count()); }
+  function dockLock() {
+    if (!W.dock) return; const off = locked && !isMod;
+    const inp = W.dock.querySelector('input'); inp.disabled = off;
+    inp.placeholder = off ? '🔒 Thầy cô đang tạm khoá chat' : (matchMedia('(pointer:coarse)').matches ? 'Chạm để chat…' : 'Bấm / để chat…');
+    W.dock.querySelector('.eqw-in button').disabled = off;
+  }
+  function dockList(scroll) {
+    if (!W.dock) return;
+    const box = W.dock.querySelector('.eqw-list'); const mu = muted();
+    const rows = W.log.filter((m) => !mu.includes(m.u)).slice(-LOG_MAX).map((m) => {
+      const col = H6.test(m.s || '') ? m.s : '#93c5fd';
+      return `<div class="${m.old ? 'old' : ''}"><b style="color:${col === '#1e63d6' ? '#93c5fd' : col}">${esc(clean(String(m.n || 'Bạn nhỏ')).slice(0, 24))}:</b> ${esc(clean(m.t))}</div>`;
+    }).join('');
+    box.innerHTML = rows || `<div class="tip">Chào mọi người đi! Tin nhắn sẽ hiện trên đầu nhân vật của em 💬</div>`;
+    box.scrollTop = box.scrollHeight;
+    if (scroll) wake();
+  }
+  function dockVis() {
+    if (!W.dock) return;
+    const v = W.show && W.open; W.dock.classList.toggle('off', !v);
+    if (v) { if (W.unseen) { W.unseen = 0; fireDot(); } wake(); const b = W.dock.querySelector('.eqw-list'); b.scrollTop = b.scrollHeight; }
+  }
+  function toggleDock(v) { W.open = v == null ? !W.open : !!v; lsSet(K_DOCK, W.open ? 1 : 0); dockVis(); return W.open; }
+  function dockRender() { dockHead(); dockList(); dockLock(); }
+
+  function wStart(getSelf, hooks) {
+    if (!ON || W.getSelf) return;
+    W.getSelf = getSelf; W.hooks = hooks || {};
+    const s = getSelf(); if (s) me = Object.assign(me || {}, { name: s.name, cls: s.cls, shirt: s.shirt });
+    dockBuild(); wConnect();
+    W.tickT = setInterval(wTick, 400);
+    W.lockT = setInterval(pollLock, 30000); setTimeout(pollLock, 3000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { wLeave(W.room, true); wClose(); }
+      else { wConnect(); pollLock(); }
+    });
+    addEventListener('pagehide', () => wLeave(W.room, true));
+  }
+
   // ---------------- Mở / đóng (gọi từ index.html) ----------------
   window.EQChat = {
     enabled: ON,
     mount(el, profile) {
       injectCss(); root = el; me = profile || {};
-      let saved = null; try { saved = sessionStorage.getItem('eq_chat_room'); } catch (e) {}
-      room = saved && allRooms().some((r) => r.id === saved) ? saved : 'sanh';
+      if (!W.getSelf) W.room = lsGet(K_WROOM, 'sanh');
+      room = allRooms().some((r) => r.id === W.room) ? W.room : 'sanh';
       if (!ON) {
         root.innerHTML = `<div class="eqc-off"><div style="font-size:42px">💬</div><p><b>Phòng trò chuyện chưa được bật.</b></p><p style="color:var(--mut,#6b7280);font-size:13.5px">Người quản lý ứng dụng cần kết nối cơ sở dữ liệu Firebase (xem hướng dẫn trong file <code>chat.js</code>). Các phần khác của game vẫn chơi bình thường.</p></div>`;
         return;
       }
       renderShell(); listen();
     },
-    unmount() { stop(); if (lockEs) { try { lockEs.close(); } catch (e) {} lockEs = null; } root = null; panelInfo = false; fireUnread(); },
+    unmount() { stop(); if (lockEs) { try { lockEs.close(); } catch (e) {} lockEs = null; } root = null; panelInfo = false; fireUnread(); dockRender(); },
     // Kiểm tra tin mới mỗi phút khi khung chat đang đóng (chỉ khi máy đã từng mở chat)
     watch(getProfile, cb) {
       getMe = getProfile; onUnread = cb; if (!ON) return;
       clearInterval(watchT); setTimeout(checkUnread, 8000); watchT = setInterval(checkUnread, 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUnread(); });
+    },
+    // Thế giới chung + khung chat ở góc (gọi 1 lần khi bắt đầu chơi)
+    world: {
+      start: wStart,
+      show(v) { v = !!v; if (v === W.show) return; W.show = v; dockVis(); },
+      toggle: (v) => toggleDock(v),
+      isOpen: () => W.open,
+      room: () => W.room,
+      refresh: () => { dockRender(); if (W.getSelf && !allRooms().some((r) => r.id === W.room)) wSetRoom('sanh'); },
+      focus() { if (W.dock) { toggleDock(true); const i = W.dock.querySelector('input'); if (i && !i.disabled) i.focus(); } },
+      _st: () => ({ room: W.room, ready: W.ready, peers: Object.keys(W.seen), log: W.log.length, off: W.off })
     },
     _clean: clean, _shortName: shortName
   };
