@@ -2048,7 +2048,7 @@ const Cloud={on:false,t:null,busy:false,
  async call(a,body){let r;try{r=await fetch('/api/eq?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});}catch(e){throw new Error('Không kết nối được máy chủ – kiểm tra mạng.');}
   let j={};try{j=await r.json();}catch(e){}if(!r.ok||j.error){const er=new Error(j.error||('Lỗi máy chủ ('+r.status+')'));er.code=r.status;throw er;}return j;},
  ev(e){if(!PR||!PR.online)return;const q=PR.online.q||(PR.online.q=[]);q.push(e);if(q.length>400)q.splice(0,q.length-400);},
- soon(){if(!PR||!PR.online)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),6000);},
+ soon(){if(!PR||!PR.online)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),20000);},
  body(){const o=PR.online;const prof=JSON.parse(JSON.stringify(PR));delete prof.online;delete prof.w;return {token:o.token,profile:prof,ev:(o.q||[]).slice(0,150)};},
  async push(){if(!PR||!PR.online||this.busy||!navigator.onLine)return;this.busy=true;const o=PR.online,b=this.body();
   try{await this.call('sync',b);o.q.splice(0,b.ev.length);o.last=Date.now();o.err='';try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){}if(o.q.length)this.soon();}
@@ -2069,7 +2069,7 @@ const World={on:false,t:null,busy:false,last:'',
  async ping(){if(!/^https?:$/.test(location.protocol))return false;try{const r=await fetch('/api/world?a=ping',{cache:'no-store'});const j=await r.json();this.on=!!j.ok;}catch(e){this.on=false;}return this.on;},
  data(){const w=this.ensure();let stars=0;for(let i=1;i<=NST;i++)stars+=(PR.st[i]&&PR.st[i].stars)||0;return {id:w.id,sec:w.sec,name:PR.name,cls:PR.cls,xp:PR.xp,st:doneCount(PR),stars,shirt:PR.shirt};},
  sig(d){return JSON.stringify([d.id,d.name,d.cls,d.xp,d.st,d.stars,d.shirt]);},
- soon(){if(!this.on||!PR)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),4000);},
+ soon(){if(!this.on||!PR)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),15000);},
  async push(){if(!this.on||!PR||this.busy||!navigator.onLine)return null;const d=this.data();if(!(d.xp>0))return null;const sg=this.sig(d);if(sg===this.last)return null;this.busy=true;
   try{const r=await fetch('/api/world?a=sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(r.ok&&j.ok){this.last=sg;return j;}if(r.status===429)this.soon();}catch(e){}finally{this.busy=false;}return null;},
  beacon(){if(!this.on||!PR||!navigator.sendBeacon)return;const d=this.data();if(!(d.xp>0)||this.sig(d)===this.last)return;try{navigator.sendBeacon('/api/world?a=sync',new Blob([JSON.stringify(d)],{type:'application/json'}));}catch(e){}},
@@ -2084,7 +2084,7 @@ const Backup={t:null,busy:false,
  data(p){const o=JSON.parse(JSON.stringify(p));delete o.online;delete o.bk;return o;},
  async call(a,b){let r;try{r=await fetch('/api/world?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});}catch(e){throw new Error('Không kết nối được máy chủ – kiểm tra mạng.');}
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok){const er=new Error(j.error||('Lỗi máy chủ ('+r.status+')'));er.j=j;er.code=r.status;throw er;}return j;},
- soon(){if(!World.on||!PR||!PR.bk||PR.bk.moved)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),8000);},
+ soon(){if(!World.on||!PR||!PR.bk||PR.bk.moved)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),30000);},
  keep(){try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){}},
  async push(){const p=PR;if(!p||!p.bk||p.bk.moved||this.busy||!navigator.onLine)return;this.busy=true;
   try{await this.call('bksave',{code:p.bk.code,sec:p.bk.sec,profile:this.data(p)});p.bk.at=Date.now();this.keep();}
@@ -2235,7 +2235,7 @@ $('#startBtn').onclick=()=>{Snd.init();if(creating){const nm=($('#nameIn').value
 $('#teachBtn').onclick=()=>{Snd.init();teacherGate();};
 renderProfiles();
 addEventListener('pagehide',save);
-addEventListener('visibilitychange',()=>{if(document.hidden){save();TTS.stop();}});
+addEventListener('visibilitychange',()=>{if(document.hidden){save();TTS.stop();try{Cloud.push();World.push();Backup.push();}catch(e){}}}); // rời app: gửi ngay phần còn chờ
 if(location.hash==='#test')window.__t={L:()=>({col:colliders,built:BUILT,trees:treesPos,palms,bushes,lamps,coins:coins.map(c=>[c.x,c.z]),npcs:NPCS.map(n=>[n.x,n.z,n.px,n.pz])}),PR:()=>PR,ST,boss,Q5,npcs,talkNpc,finishStation,teleportTo,GRAM,WRITE};
 requestAnimationFrame(loop);
 </script>
