@@ -344,8 +344,8 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
  .opts,.cols{grid-template-columns:1fr}.stars{grid-template-columns:repeat(4,1fr)}
  .q{font-size:17.5px}.flip{height:330px}
  #owl{top:calc(var(--sat) + 104px);bottom:auto;left:8px;width:calc(100vw - 16px)}#owl .ow-av{width:54px;height:60px}#owlText{font-size:14px}
- #owlMini{top:calc(var(--sat) + 104px);bottom:auto;left:8px;width:54px;height:58px}
- #mini{width:96px;height:96px;top:calc(var(--sat) + 104px);right:8px;bottom:auto;border-width:3px}
+ #owlMini{top:calc(var(--toph,calc(var(--sat) + 98px)) + 6px);bottom:auto;left:8px;width:54px;height:58px}
+ #mini{width:96px;height:96px;top:calc(var(--toph,calc(var(--sat) + 98px)) + 6px);right:8px;bottom:auto;border-width:3px}
  #quest{top:auto;bottom:calc(var(--sab) + 14px);right:8px;width:200px;max-height:140px;overflow:auto;font-size:12px;padding:8px 10px}#quest h4{font-size:12.5px}
  .toast{font-size:12.5px;padding:7px 11px}
  #prompt{bottom:calc(var(--sab) + 160px)}
@@ -368,8 +368,8 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
  #owl{top:auto;bottom:calc(var(--sab) + 8px);left:calc(150px + env(safe-area-inset-left));right:auto;width:min(460px,calc(100vw - 370px - env(safe-area-inset-left)));padding:8px 10px 8px 8px;gap:8px;border-radius:18px}
  #owl .ow-av{width:44px;height:48px}#owlText{font-size:13.5px;line-height:1.4;min-height:0;margin:2px 0 6px}
  #owl .btn{padding:6px 11px;font-size:13px}
- #owlMini{top:calc(var(--sat) + 46px);bottom:auto;left:max(8px,env(safe-area-inset-left));width:46px;height:50px;border-radius:14px}
- #mini{top:calc(var(--sat) + 46px);bottom:auto;right:max(8px,env(safe-area-inset-right));width:96px;height:96px;border-width:3px}
+ #owlMini{top:calc(var(--toph,calc(var(--sat) + 40px)) + 6px);bottom:auto;left:max(8px,env(safe-area-inset-left));width:46px;height:50px;border-radius:14px}
+ #mini{top:calc(var(--toph,calc(var(--sat) + 40px)) + 6px);bottom:auto;right:max(8px,env(safe-area-inset-right));width:96px;height:96px;border-width:3px}
  #quest{top:calc(var(--sat) + 148px);bottom:auto;right:max(8px,env(safe-area-inset-right));width:200px;max-height:calc(100vh - var(--sat) - 160px);overflow:auto;font-size:12px;padding:8px 10px}
  #joy{left:max(14px,env(safe-area-inset-left));bottom:calc(var(--sab) + 12px);width:108px;height:108px}#joyKnob{width:46px;height:46px;margin:-23px 0 0 -23px}
  #prompt{top:50%;bottom:auto;left:auto;right:calc(112px + env(safe-area-inset-right));transform:translateY(-50%);padding:8px 14px;font-size:14px}
@@ -424,7 +424,7 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
   <button class="tb" id="tNote" title="Sổ tay: từ vựng, ngữ pháp, cần ôn"><span data-ic="book"></span><span class="lbl">Sổ tay</span></button>
   <button class="tb" id="tBadge" title="Huy hiệu"><span data-ic="medal"></span><span class="lbl">Huy hiệu</span></button>
   <button class="tb" id="tRank" title="Bảng xếp hạng"><span data-ic="trophy"></span><span class="lbl">Xếp hạng</span></button>
-  <button class="tb" id="tChat" title="Trò chuyện với bạn bè"><span class="emo">💬</span><span class="lbl">Trò chuyện</span></button>
+  <button class="tb" id="tChat" title="Trò chuyện với bạn bè"><span class="emo">💬</span><span class="lbl">Trò chuyện</span><i class="dot"></i></button>
   <button class="tb" id="tQuest" title="Nhiệm vụ hằng ngày"><span class="emo">🎯</span><span class="lbl">Nhiệm vụ</span><i class="dot"></i></button>
   <button class="tb inst hidden" id="tInstall" title="Cài đặt ứng dụng English Quest"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Cài đặt</span></button>
   <button class="tb" id="tShop" title="Cửa hàng"><span class="emo">🛒</span><span class="lbl">Cửa hàng</span></button>
@@ -455,7 +455,7 @@ body.panel-open #joy,body.panel-open #prompt{display:none!important}
   <div id="profBox"></div>
   <div class="row" style="margin-top:14px"><button id="startBtn" class="btn yel big" style="flex:1" disabled>Đang dựng hòn đảo…</button></div>
   <div class="row" style="margin-top:10px"><button id="classBtn" class="btn org hidden" style="flex:1">🌐 Vào lớp bằng mã lớp (lưu tiến độ online)</button><button id="installBtn" class="btn pri hidden" style="flex:1"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Cài đặt ứng dụng</button></div>
-  <div class="row" style="margin-top:10px;justify-content:space-between"><span id="stNote" style="font-size:12px;color:var(--mut)">Không đăng nhập · Không quảng cáo · Dữ liệu chỉ lưu trên máy này</span><button class="btn sm" id="teachBtn"><span data-ic="lock"></span>Trang giáo viên</button></div>
+  <div class="row" style="margin-top:10px;justify-content:space-between"><span id="stNote" style="font-size:12px;color:var(--mut)">Không đăng nhập · Không quảng cáo · Dữ liệu chỉ lưu trên máy này</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm hidden" id="bkBtn" title="Lấy lại tiến trình khi đổi máy hoặc xoá trình duyệt">🔑 Mã khôi phục</button><button class="btn sm" id="teachBtn"><span data-ic="lock"></span>Trang giáo viên</button></span></div>
  </div>
 </div>
 <div id="fatal"></div>
@@ -516,7 +516,9 @@ setTimeout(function(){if(!window.__booted){var f=document.getElementById('fatal'
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hash!=='#test'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW:',e);});});}
 })();
 </script>
-<script src="chat.js?v=3"></script>
+<script>/* Đo chiều cao thanh trên cùng để bản đồ nhỏ không bị che */
+(function(){var t=document.getElementById('top');if(!t||!window.ResizeObserver)return;new ResizeObserver(function(){var h=t.getBoundingClientRect().height;if(h>0)document.documentElement.style.setProperty('--toph',Math.round(h)+'px');}).observe(t);})();</script>
+<script src="chat.js?v=5"></script>
 <script type="module">
 import * as THREE from 'three';
 window.__booted=true;
@@ -2054,7 +2056,7 @@ const Cloud={on:false,t:null,busy:false,
   this.busy=false;},
  beacon(){if(!PR||!PR.online||PR.online.bad||!navigator.sendBeacon)return;try{navigator.sendBeacon('/api/eq?a=sync',new Blob([JSON.stringify(this.body())],{type:'application/json'}));}catch(e){}}
 };
-window.__cloudSoon=()=>{Cloud.soon();try{World.soon();}catch(e){}};
+window.__cloudSoon=()=>{Cloud.soon();try{World.soon();Backup.soon();}catch(e){}};
 addEventListener('online',()=>Cloud.soon());
 addEventListener('pagehide',()=>Cloud.beacon());
 /* =================================================================
@@ -2074,6 +2076,48 @@ const World={on:false,t:null,busy:false,last:'',
  async top(){const w=this.ensure();let r;try{r=await fetch('/api/world?a=top&n=50&id='+encodeURIComponent(w.id),{cache:'no-store'});}catch(e){throw new Error('Không kết nối được máy chủ – kiểm tra mạng.');}const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Không tải được bảng xếp hạng.');return j;}
 };
 addEventListener('pagehide',()=>World.beacon());
+/* =================================================================
+   MÃ KHÔI PHỤC TIẾN TRÌNH (API /api/world?a=bksave|bkload)
+   Hồ sơ có mã (p.bk) tự lưu bản sao lên mạng mỗi khi thay đổi; nhập mã ở máy khác để lấy lại.
+   ================================================================= */
+const Backup={t:null,busy:false,
+ data(p){const o=JSON.parse(JSON.stringify(p));delete o.online;delete o.bk;return o;},
+ async call(a,b){let r;try{r=await fetch('/api/world?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});}catch(e){throw new Error('Không kết nối được máy chủ – kiểm tra mạng.');}
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok){const er=new Error(j.error||('Lỗi máy chủ ('+r.status+')'));er.j=j;er.code=r.status;throw er;}return j;},
+ soon(){if(!World.on||!PR||!PR.bk||PR.bk.moved)return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),8000);},
+ keep(){try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){}},
+ async push(){const p=PR;if(!p||!p.bk||p.bk.moved||this.busy||!navigator.onLine)return;this.busy=true;
+  try{await this.call('bksave',{code:p.bk.code,sec:p.bk.sec,profile:this.data(p)});p.bk.at=Date.now();this.keep();}
+  catch(e){const j=e.j||{};if(j.moved){p.bk.moved=1;this.keep();}else if(j.gone){delete p.bk;this.keep();}else if(e.code===429)this.soon();}
+  finally{this.busy=false;}},
+ async create(p){const j=await this.call('bksave',{profile:this.data(p)});p.bk={code:j.code,sec:j.sec,at:Date.now()};this.keep();return p.bk;},
+ beacon(){const p=PR;if(!World.on||!p||!p.bk||p.bk.moved||!navigator.sendBeacon)return;try{navigator.sendBeacon('/api/world?a=bksave',new Blob([JSON.stringify({code:p.bk.code,sec:p.bk.sec,profile:this.data(p)})],{type:'application/json'}));}catch(e){}}
+};
+addEventListener('pagehide',()=>Backup.beacon());
+const fmtCode=c=>String(c||'').slice(0,4)+'-'+String(c||'').slice(4,8);
+function backupPanel(){const p=!creating&&selId?DB.profiles[selId]:null;
+ openPanel({kind:'modal',narrow:true,html:()=>`${head(0,'🔑 Mã khôi phục tiến trình','Đổi máy hoặc lỡ xoá trình duyệt vẫn lấy lại được xu, đồ đã mua và các trạm')}
+ <div class="card" id="bkMine"></div>
+ <div class="card"><h4>📥 Khôi phục bằng mã</h4><p style="font-size:13.5px;margin:4px 0 8px">Em đã có mã từ trước? Nhập mã 8 ký tự để lấy lại hồ sơ trên máy này.</p>
+  <div class="row"><input id="bkIn" maxlength="9" autocomplete="off" placeholder="VD: ABCD-2345" style="flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:2px solid var(--line);font:inherit;font-size:17px;letter-spacing:2px;text-transform:uppercase"><button class="btn pri" id="bkGo">Khôi phục</button></div><div id="bkMsg"></div></div>`,
+ bind:box=>{const mine=box.querySelector('#bkMine');
+  const draw=()=>{if(!p){mine.innerHTML='<h4>📤 Lấy mã cho hồ sơ của em</h4><p style="font-size:13.5px">Hãy chọn hồ sơ của em ở màn hình chính trước, rồi bấm lại <b>🔑 Mã khôi phục</b>.</p>';return;}
+   if(p.bk&&!p.bk.moved){mine.innerHTML=`<h4>📤 Mã của hồ sơ <b>${esc(p.name)}</b></h4><p style="text-align:center;font-size:30px;font-weight:900;letter-spacing:4px;margin:8px 0;color:var(--blue2)">${esc(fmtCode(p.bk.code))}</p>
+    <div class="row" style="justify-content:center"><button class="btn sm" id="bkCp">Sao chép mã</button></div>
+    <div class="note" style="font-size:13px;margin-top:8px">✍️ <b>Ghi mã này ra giấy</b> hoặc chụp màn hình. Tiến trình tự lưu lên mạng mỗi khi em chơi${p.bk.at?' (lần gần nhất: '+new Date(p.bk.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')':''}.<br>🔒 <b>Không đưa mã cho bạn khác</b>: ai có mã đều lấy được hồ sơ của em.</div>`;
+    const cp=box.querySelector('#bkCp');cp.onclick=async()=>{try{await navigator.clipboard.writeText(fmtCode(p.bk.code));cp.textContent='✔ Đã chép';}catch(e){cp.textContent='Hãy ghi mã ra giấy';}};return;}
+   mine.innerHTML=`<h4>📤 Lấy mã cho hồ sơ <b>${esc(p.name)}</b></h4>${p.bk&&p.bk.moved?'<div class="note warn" style="font-size:13px">Mã cũ của hồ sơ này đã được dùng để khôi phục ở máy khác, nên máy này không lưu lên mã đó nữa. Em có thể tạo mã mới.</div>':''}
+    <p style="font-size:13.5px;margin:4px 0 8px">Tạo một mã 8 ký tự. Khi đổi máy, em nhập mã này là chơi tiếp được.</p><div class="row"><button class="btn yel" id="bkNew">🔑 Tạo mã khôi phục</button></div><div id="bkNm"></div>`;
+   const nb=box.querySelector('#bkNew');nb.onclick=async()=>{nb.disabled=true;try{await Backup.create(p);Snd.win();draw();}catch(e){nb.disabled=false;box.querySelector('#bkNm').innerHTML=`<div class="note bad">${esc(e.message)}</div>`;Snd.bad();}};};
+  draw();
+  const go=async()=>{const code=$('#bkIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const msg=(t,k)=>box.querySelector('#bkMsg').innerHTML=`<div class="note ${k||'bad'}">${t}</div>`;
+   if(code.length!==8)return msg('Mã khôi phục gồm 8 ký tự (chữ và số).');$('#bkGo').disabled=true;msg('Đang tải hồ sơ…','');
+   try{const j=await Backup.call('bkload',{code});const q=fixProfile(j.profile||{});if(!q.id||!q.name)throw new Error('Bản lưu không đúng định dạng.');
+    q.bk={code:j.code,sec:j.sec,at:Date.now()};DB.profiles[q.id]=q;DB.cur=q.id;selId=q.id;creating=false;save();
+    toast(`<b>✔ Đã khôi phục hồ sơ ${esc(q.name)}!</b> Cấp ${level(q.xp)} · ${q.coins||0} xu · ${doneCount(q)}/9 trạm`,'gold',5000);Snd.win();closePanel(true);renderProfiles();}
+   catch(e){$('#bkGo').disabled=false;msg(esc(e.message));Snd.bad();}};
+  $('#bkGo').onclick=go;$('#bkIn').onkeydown=e=>{if(e.key==='Enter')go();};}});}
+$('#bkBtn').onclick=()=>{Snd.init();backupPanel();};
 addEventListener('online',()=>World.soon());
 function joinPanel(){openPanel({kind:'modal',narrow:true,html:()=>`${head(0,'Vào lớp bằng mã lớp','Lưu tiến độ lên mạng – đổi máy vẫn chơi tiếp được')}
  <label class="field">Mã lớp (thầy cô cho)<input id="jCode" maxlength="12" placeholder="VD: 7A1THCS" autocomplete="off" style="text-transform:uppercase"></label>
@@ -2149,7 +2193,7 @@ function teacherDash(){openPanel({kind:'modal',html:()=>`${head(0,'Trang giáo v
 /* Mã cài đặt ứng dụng nằm trong khối <script> "CÀI ĐẶT ỨNG DỤNG (PWA)" phía trên */
 $('#tQuest').onclick=questPanel;$('#tShop').onclick=()=>shopPanel();
 $('#classBtn').onclick=()=>{Snd.init();joinPanel();};
-World.ping().then(ok=>{if(ok&&PR)World.soon();});
+World.ping().then(ok=>{if(ok)$('#bkBtn').classList.remove('hidden');if(ok&&PR)World.soon();});
 Cloud.ping().then(ok=>{if(ok){$('#classBtn').classList.remove('hidden');$('#stNote').textContent='Không quảng cáo · Có thể lưu tiến độ online bằng mã lớp';}});
 function slugVi(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hoc-sinh';}
 
@@ -2157,6 +2201,7 @@ $('#tNote').onclick=()=>notebook();$('#tBadge').onclick=badgesPanel;$('#tRank').
 // ---- Trò chuyện nhiều phòng (code riêng trong chat.js) ----
 window.__eqToast=(t,k)=>toast(t,k);
 if(!(window.EQChat&&EQChat.enabled))$('#tChat').classList.add('hidden'); // chỉ hiện khi đã kết nối Firebase (chat.js)
+else EQChat.watch(()=>PR?{name:PR.name,cls:PR.cls,shirt:PR.shirt}:null,n=>{const d=$('#tChat .dot');d.textContent='';d.style.display=n?'grid':'none';});
 $('#tChat').onclick=()=>openPanel({kind:'modal',html:()=>`${head(0,'💬 Trò chuyện','Nói chuyện với bạn bè trên Đảo Sở Thích · Hãy lịch sự nhé!')}<div id="chatRoot"></div>`,
  bind:b=>{const el=b.querySelector('#chatRoot');if(window.EQChat)EQChat.mount(el,{name:PR.name,cls:PR.cls,shirt:PR.shirt});else el.innerHTML='<div class="note warn">Chưa tải được phần trò chuyện. Hãy kiểm tra mạng rồi mở lại.</div>';},
  close:()=>{if(window.EQChat)EQChat.unmount();}});$('#tHelp').onclick=helpPanel;

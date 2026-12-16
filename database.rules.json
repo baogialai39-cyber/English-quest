@@ -6,8 +6,9 @@
       "$room": {
         ".read": "auth != null && $room.matches(/^(sanh|english|hoibai|thidua|lop_[a-z0-9]{1,12}|p_[a-z0-9]{3,16})$/)",
         "msgs": {
+          ".write": "auth != null && root.child('mods').child(auth.uid).val() === true && !newData.exists()",
           "$m": {
-            ".write": "auth != null && $room.matches(/^(sanh|english|hoibai|thidua|lop_[a-z0-9]{1,12}|p_[a-z0-9]{3,16})$/) && $m.matches(/^[-0-9A-Za-z_]{20}$/) && ((!data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().parent().parent().child('last').child(auth.uid).val() === now) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))",
+            ".write": "auth != null && $room.matches(/^(sanh|english|hoibai|thidua|lop_[a-z0-9]{1,12}|p_[a-z0-9]{3,16})$/) && $m.matches(/^[-0-9A-Za-z_]{20}$/) && ((!data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().parent().parent().child('last').child(auth.uid).val() === now && (root.child('cfg').child('lock').val() !== true || root.child('mods').child(auth.uid).val() === true)) || (data.exists() && !newData.exists() && (data.child('u').val() === auth.uid || root.child('mods').child(auth.uid).val() === true || data.child('ts').val() < now - 604800000)))",
             ".validate": "newData.hasChildren(['u', 'n', 't', 'ts'])",
             "u": { ".validate": "newData.val() === auth.uid && (!data.exists() || data.val() === newData.val())" },
             "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24 && (!data.exists() || data.val() === newData.val())" },
@@ -24,6 +25,16 @@
             "$other": { ".validate": false }
           }
         }
+      }
+    },
+    "mods": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "cfg": {
+      ".read": "auth != null",
+      "lock": {
+        ".write": "auth != null && root.child('mods').child(auth.uid).val() === true",
+        ".validate": "newData.isBoolean()"
       }
     },
     "last": {
